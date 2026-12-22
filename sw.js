@@ -4,7 +4,7 @@
    구글 시트(script.google.com) 같은 바깥 주소 요청은 가로채지도 캐시하지도 않는다. */
 'use strict';
 
-const CACHE = 'my-schedule-app-v7';
+const CACHE = 'my-schedule-app-v8';
 const CACHE_PREFIX = 'my-schedule-';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
