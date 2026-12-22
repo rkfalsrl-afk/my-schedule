@@ -1328,6 +1328,7 @@ body.is-demo .demo-hide{display:none !important}
            · 칩이 많아도(20명 이상) 팝업이 길어지지 않게 칩 영역만 최대 높이·스크롤 · [+ 추가]·[관리] 버튼은 연차 직원 전용 추가·이름 변경·삭제
            · 현황·설정에 ‘연차 직원 관리’ 카드 추가 · 작업자·연차 직원 모두 여러 명을 쉼표·줄바꿈으로 한 번에 등록 가능
            · 업무 작업자 상한 30명 → 100명, 연차 직원 상한 200명
+           · 업무 목록(items)이 같아도 workers·leavePeople 명단이 시트와 다르면 시트 내용을 적용(명단 이전이 기기에도 반영)
    - v1.5: 앱 이름 ‘초간단 업무일지’ → ‘스케줄 관리’ · 3D 스카이블루 캘린더 아이콘(헤더 38×38 · 파비콘 · PWA · A4 보고서 머리글)
            · 앱 열 때 오늘 마감(D-DAY)·지연 알림 배너(설정 settings.showStartupAlert, 배너 [오늘 닫기]는 그날만)
            · 업무 등록·수정 팝업에서 폰 캘린더(.ics, VALARM 포함) 선택 내려받기(저장과 함께 체크 또는 보조 버튼)
@@ -4231,6 +4232,14 @@ function itemsSignature(items) {
   (items || []).forEach(function (it) { var n = normalizeItem(it, []); if (n) a.push(n); });
   return JSON.stringify(a);
 }
+/* v1.6.2: 업무 목록이 같아도 작업자(workers)·연차 직원(leavePeople) 명단이 다르면 시트 내용을 적용한다
+   (시트에서 workers → [갈민기], leavePeople → 연차 직원 20명으로 옮긴 뒤 기기에도 그대로 반영되도록) */
+function remoteSameAsLocal(payload) {
+  if (itemsSignature(S.items) !== itemsSignature(payload.items)) return false;
+  var inc = remoteStateFrom(payload);
+  return JSON.stringify(S.settings.workers || []) === JSON.stringify(inc.settings.workers || [])
+    && JSON.stringify(S.settings.leavePeople || []) === JSON.stringify(inc.settings.leavePeople || []);
+}
 /* 시트에서 GET load → 내용이 다르면 applyRemote (되돌리기 포함) */
 function fetchRemoteAndApply(silent) {
   if (IS_DEMO) { if (!silent) demoSheetNotice(); return; }
@@ -4243,7 +4252,7 @@ function fetchRemoteAndApply(silent) {
     if (!res.data || !Array.isArray(res.data.items)) throw new Error('시트에 저장된 업무 자료가 없습니다. 먼저 [시트로 저장]을 눌러 주세요.');
     noteRemoteCount(res);
     syncFailed = '';
-    if (itemsSignature(S.items) === itemsSignature(res.data.items)) {
+    if (remoteSameAsLocal(res.data)) {
       S.settings.lastSync = res.savedAt || S.settings.lastSync || nowISO();
       writeLocal(); renderSyncStatus();
       if (!silent) toast('이 기기와 시트의 업무가 같습니다 · 업무 ' + S.items.length + '건');
@@ -4436,7 +4445,7 @@ function startupSheetLoad() {
     syncFailed = '';
     /* ★ 시트가 비어(0건) 있는데 이 기기에 데이터가 있으면 절대 덮어쓰지 않는다 */
     if (!hasData) { renderSyncStatus(); return; }
-    if (itemsSignature(S.items) === itemsSignature(res.data.items)) {
+    if (remoteSameAsLocal(res.data)) {
       if (res.savedAt) S.settings.lastSync = res.savedAt;
       writeLocal(); renderSyncStatus();
       return;
