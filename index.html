@@ -5285,7 +5285,7 @@ function init() {
 
 /* PWA 서비스워커 (안드로이드 홈 화면 설치·오프라인 열기) */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { scope: '/my-schedule/' }).catch(function () {}); });
 }
 
 init();
