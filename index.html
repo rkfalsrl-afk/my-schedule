@@ -572,8 +572,13 @@ select.inp{padding-right:8px}
 .task-modal .quick-card{border:0;border-radius:0;padding:0;margin:0;box-shadow:none;background:transparent}
 .task-modal .quick-card>h2{margin-bottom:10px}
 .quick-card .req{font-size:10.5px;font-weight:800;color:#B91C1C;background:#FEE2E2;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}
-.quick-card .recent-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
-.quick-card .recent-row .lbl{font-size:11px;color:var(--muted);font-weight:800;flex:0 0 auto}
+.quick-card .leave-people-row{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.quick-card .leave-people-row .lbl{font-size:11px;color:var(--muted);font-weight:800;flex:0 0 auto;min-height:32px;display:inline-flex;align-items:center}
+.quick-card .leave-people-chips{flex:1 1 140px;min-width:0;max-height:148px;overflow-y:auto;padding:1px 3px 1px 1px;align-content:flex-start;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.quick-card .leave-people-chips .chip.sm{flex:0 0 auto;max-width:100%;overflow:hidden}
+.quick-card .leave-people-chips .leave-people-empty{font-size:12px;font-weight:700;color:var(--muted);padding:6px 2px}
+.quick-card .leave-people-row .chip:disabled{opacity:.45;cursor:not-allowed}
+.quick-card .leave-people-hint{margin:6px 0 0}
 .btn-in{background:linear-gradient(180deg,#10B981,#059669);border-color:#059669;color:#fff;box-shadow:0 10px 20px -14px rgba(5,150,105,.95)}
 .btn-leave{background:linear-gradient(180deg,#F59E0B,#D97706);border-color:#D97706;color:#fff;box-shadow:0 10px 20px -14px rgba(217,119,6,.95)}
 .cal-chip.is-in{background:#D1FAE5;color:#065F46;border-color:#A7F3D0}
@@ -589,6 +594,7 @@ select.inp{padding-right:8px}
 @media(max-width:640px){
   .tm-tabs{padding:9px 14px 0;gap:5px}
   .tm-tab{min-height:40px;font-size:12.5px}
+  .quick-card .leave-people-chips{max-height:112px}
 }
 .db-new{flex:0 0 auto}
 .cal-new{flex:0 0 auto}
@@ -1002,6 +1008,15 @@ body.is-demo .demo-hide{display:none !important}
   </div>
 
   <div class="card">
+    <h2><svg class="ic"><use href="#i-cal"/></svg>연차 직원 관리<small>🌴 연차 탭 전용 · 업무 작업자와 따로</small></h2>
+    <div id="leavePeopleList"></div>
+    <div class="btn-row" style="margin-top:10px">
+      <button type="button" class="btn btn-primary btn-sm" id="btnLeavePeopleAddSet"><svg class="ic ic-sm"><use href="#i-plus"/></svg>연차 직원 추가</button>
+    </div>
+    <p class="hint">🌴 연차 탭의 ‘직원 선택’ 버튼에 이 순서대로 보이는 명단입니다. 위의 업무 작업자 목록과 따로 관리되고, 구글 시트 동기화로 폰·PC에 똑같이 공유됩니다.</p>
+  </div>
+
+  <div class="card">
     <h2><svg class="ic"><use href="#i-sync"/></svg>구글 시트 실시간 동기화</h2>
     <div class="fld">
       <label for="syncUrl">구글 앱스 스크립트 웹앱 주소</label>
@@ -1263,8 +1278,14 @@ body.is-demo .demo-hide{display:none !important}
           </div>
           <div class="fld">
             <label for="leavePerson">이름 / 대상 <b class="req">필수</b></label>
-            <input class="inp" id="leavePerson" type="text" maxlength="30" placeholder="예) 홍길동" autocomplete="off">
-            <div class="chips-row recent-row hidden" id="leaveRecentRow"><span class="lbl">최근</span><div class="chips" id="leaveRecentChips"></div></div>
+            <div class="chips-row leave-people-row" id="leavePeopleRow">
+              <span class="lbl">직원 선택</span>
+              <div class="chips leave-people-chips" id="leavePeopleChips" role="group" aria-label="연차 직원 선택"></div>
+              <button type="button" class="chip sm add-chip" id="btnLeavePeopleAdd"><svg class="ic"><use href="#i-plus"/></svg>추가</button>
+              <button type="button" class="chip sm ghost" id="btnLeavePeopleManage"><svg class="ic"><use href="#i-edit"/></svg>관리</button>
+            </div>
+            <input class="inp" id="leavePerson" type="text" maxlength="30" placeholder="예) 홍길동 (목록에 없으면 직접 입력)" autocomplete="off" style="margin-top:6px">
+            <p class="hint leave-people-hint">직원 버튼을 누르면 이름이 들어갑니다. 이 명단은 연차 전용(업무 작업자와 따로)으로 구글 시트에 함께 저장되어 폰·PC가 같이 쓰고, 없는 이름을 직접 적어 등록하면 연차 직원 목록에만 자동으로 추가됩니다.</p>
           </div>
           <div class="fld">
             <label for="leaveMemo">메모 <small style="font-weight:700;color:var(--muted)">(선택)</small></label>
@@ -1290,7 +1311,7 @@ body.is-demo .demo-hide{display:none !important}
 <script>
 'use strict';
 /* =====================================================================
-   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.5 · 5탭 · 캘린더 첫 화면 · 2026-12-22 · © 2026 갈민기)
+   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.6.2 · 5탭 · 캘린더 첫 화면 · 2026-12-22 · © 2026 갈민기)
    - 단일 HTML 파일 · 외부 라이브러리 없음 · 인터넷 없이 동작
    - v1.1: 월간 캘린더 탭 추가 · 날짜를 누르면 오늘 업무 탭이 그 날짜로 열림
    - v1.2(5탭 검색표): ‘전체 목록’ 탭을 ‘검색·엑셀’로 이름을 바꾸고 컴팩트 표(상태·분류·업무명·
@@ -1302,6 +1323,11 @@ body.is-demo .demo-hide{display:none !important}
            대체공휴일은 규정에 따라 해마다 계산) · ‘현황·설정 → 쉬는 날(휴일) 직접 관리’에서 내 쉬는 날 추가·삭제(되돌리기 포함)
    - v1.6: 캘린더 날짜 클릭 등록 팝업에 📋 업무 | 📦 입고 | 🌴 연차 빠른 등록 탭 추가(입고·연차는 품목·수량 / 구분·이름만 적는 3초 컷,
            달력·목록에서 입고=초록 📦, 연차=주황 🌴 배지로 구분 · entryType/itemName/qty/person/subType 선택 필드로 저장(기존 자료 호환))
+   - v1.6.2: 🌴 연차 탭 이름 선택을 기기별 최근 6명 대신 구글 시트로 공유되는 **연차 전용 직원 목록(S.settings.leavePeople)** 전체 버튼으로 교체
+           · 연차 직원은 업무 작업자(S.settings.workers)와 완전히 따로 — 연차에서 직접 적은 새 이름은 leavePeople에만 자동 추가
+           · 칩이 많아도(20명 이상) 팝업이 길어지지 않게 칩 영역만 최대 높이·스크롤 · [+ 추가]·[관리] 버튼은 연차 직원 전용 추가·이름 변경·삭제
+           · 현황·설정에 ‘연차 직원 관리’ 카드 추가 · 작업자·연차 직원 모두 여러 명을 쉼표·줄바꿈으로 한 번에 등록 가능
+           · 업무 작업자 상한 30명 → 100명, 연차 직원 상한 200명
    - v1.5: 앱 이름 ‘초간단 업무일지’ → ‘스케줄 관리’ · 3D 스카이블루 캘린더 아이콘(헤더 38×38 · 파비콘 · PWA · A4 보고서 머리글)
            · 앱 열 때 오늘 마감(D-DAY)·지연 알림 배너(설정 settings.showStartupAlert, 배너 [오늘 닫기]는 그날만)
            · 업무 등록·수정 팝업에서 폰 캘린더(.ics, VALARM 포함) 선택 내려받기(저장과 함께 체크 또는 보조 버튼)
@@ -1310,7 +1336,7 @@ body.is-demo .demo-hide{display:none !important}
    ===================================================================== */
 var IS_DEMO = false; /* 개인용 빌드 — 데모(체험) 제한 없음 */
 
-var APP_VERSION = '1.6.1';
+var APP_VERSION = '1.6.2';
 var STORE_KEY   = IS_DEMO ? 'wl_demo_state_v1' : 'wl_state_v1';
 var DRAFT_KEY   = IS_DEMO ? 'wl_demo_draft_v1' : 'wl_draft_v1';
 var TRIAL_KEY   = '_demo_started_at_worklog';
@@ -1326,7 +1352,8 @@ var PRIO   = { urgent: { label: '긴급', order: 0 }, normal: { label: '보통',
 var STATUS = { doing: '진행중', done: '완료', hold: '보류' };
 var REPEAT_KO = { none: '안 함', daily: '매일', weekly: '매주', monthly: '매월' };
 var LEAVE_TYPES = ['연차', '오전반차', '오후반차', '휴가'];
-var LEAVE_RECENT_KEY = IS_DEMO ? 'wl_demo_leave_people_v1' : 'wl_leave_people_v1';
+var MAX_WORKERS = 100; /* v1.6.2: 업무 작업자 목록 상한 — 30명 제한 해제 */
+var MAX_LEAVE_PEOPLE = 200; /* v1.6.2: 🌴 연차 전용 직원 목록 상한 (업무 작업자와 별도) */
 var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
 /* ------------------------------ 한국 공휴일 (2025~2050) ------------------------------
@@ -1518,15 +1545,17 @@ function normalizeDueShortcuts(arr) {
   });
   return out.slice(0, 12);
 }
-function normalizeWorkers(arr) {
+function normalizeNameList(arr, cap) {
   if (!Array.isArray(arr)) return [];
   var seen = {}, out = [];
   arr.forEach(function (w) {
     var name = String(w == null ? '' : w).trim().slice(0, 30);
     if (name && !seen[name]) { seen[name] = 1; out.push(name); }
   });
-  return out.slice(0, 30);
+  return out.slice(0, cap);
 }
+function normalizeWorkers(arr) { return normalizeNameList(arr, MAX_WORKERS); }
+function normalizeLeavePeople(arr) { return normalizeNameList(arr, MAX_LEAVE_PEOPLE); }
 function normalizeTemplates(arr) {
   if (!Array.isArray(arr)) return [];
   var seen = {}, out = [];
@@ -1612,7 +1641,7 @@ function genId() { return 'it_' + Date.now().toString(36) + Math.random().toStri
 function defaultState() {
   return {
     v: 1, onboarded: false, items: [],
-    settings: { ownerName: '갈민기', orgName: '', teamMode: false, showStartupAlert: true, quickMemo: '', quickMemoOpen: true, cats: CATS_DEFAULT.slice(), dueShortcuts: defaultDueShortcuts(), workers: [], templates: [], customHolidays: [], syncUrl: '', syncAuto: true, lastSync: '' }
+    settings: { ownerName: '갈민기', orgName: '', teamMode: false, showStartupAlert: true, quickMemo: '', quickMemoOpen: true, cats: CATS_DEFAULT.slice(), dueShortcuts: defaultDueShortcuts(), workers: [], leavePeople: [], templates: [], customHolidays: [], syncUrl: '', syncAuto: true, lastSync: '' }
   };
 }
 function normalizeItem(it, cats) {
@@ -1673,6 +1702,7 @@ function normalizeState(raw) {
   if (cats.length && s.settings.cats.length === 0) s.settings.cats = CATS_DEFAULT.slice();
   s.settings.dueShortcuts = normalizeDueShortcuts(set.dueShortcuts);
   s.settings.workers = normalizeWorkers(set.workers);
+  s.settings.leavePeople = normalizeLeavePeople(set.leavePeople);
   s.settings.templates = normalizeTemplates(set.templates);
   s.settings.customHolidays = normalizeCustomHolidays(set.customHolidays);
   var items = Array.isArray(st.items) ? st.items : [];
@@ -1684,7 +1714,7 @@ function normalizeState(raw) {
   });
   /* 업무에 적힌 작업자 이름은 작업자 목록에도 자동으로 들어가게 한다 (옛 자료 호환) */
   s.items.forEach(function (it) {
-    if (it.owner && s.settings.workers.indexOf(it.owner) < 0 && s.settings.workers.length < 30) s.settings.workers.push(it.owner);
+    if (it.owner && s.settings.workers.indexOf(it.owner) < 0 && s.settings.workers.length < MAX_WORKERS) s.settings.workers.push(it.owner);
   });
   return s;
 }
@@ -1780,24 +1810,43 @@ function entryTypeOf(it) { return (it && (it.entryType === 'in' || it.entryType 
 function isQuickEntry(it) { return entryTypeOf(it) !== 'task'; }
 function entryTypeKo(it) { var e = entryTypeOf(it); return e === 'in' ? '입고' : (e === 'leave' ? '연차' : '업무'); }
 function quickDefaultDue() { return parseYmd(selectedDate) ? selectedDate : todayStr(); }
-function leavePeopleRecent() {
-  try {
-    var a = JSON.parse(localStorage.getItem(LEAVE_RECENT_KEY) || '[]');
-    return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string' && x; }).slice(0, 6) : [];
-  } catch (e) { return []; }
+/* v1.6.2: 🌴 연차 탭 직원 선택 — 구글 시트로 공유되는 연차 전용 명단(S.settings.leavePeople) 전체를 버튼으로 보여 준다.
+   업무 탭의 작업자 목록(S.settings.workers)과는 완전히 따로 관리된다. */
+function leavePeopleNames() {
+  return (S && S.settings && Array.isArray(S.settings.leavePeople)) ? S.settings.leavePeople.slice() : [];
 }
-function rememberLeavePerson(name) {
-  name = String(name || '').trim().slice(0, 30); if (!name) return;
-  var a = leavePeopleRecent().filter(function (x) { return x !== name; });
-  a.unshift(name);
-  try { localStorage.setItem(LEAVE_RECENT_KEY, JSON.stringify(a.slice(0, 6))); } catch (e) {}
-  renderLeaveRecent();
+function currentLeavePersonInput() {
+  var el = $('#leavePerson');
+  return el ? String(el.value || '').trim() : '';
 }
-function renderLeaveRecent() {
-  var box = $('#leaveRecentChips'), row = $('#leaveRecentRow'); if (!box) return;
-  var arr = leavePeopleRecent();
-  if (row) row.classList.toggle('hidden', !arr.length);
-  box.innerHTML = arr.map(function (p) { return '<button type="button" class="chip sm" data-leave-person="' + esc(p) + '">' + esc(p) + '</button>'; }).join('');
+function updateLeaveChipState() {
+  var cur = currentLeavePersonInput();
+  $$('#leavePeopleChips [data-leave-people]').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(String(b.getAttribute('data-leave-people') || '') === cur));
+  });
+}
+function renderLeavePeopleChips() {
+  var box = $('#leavePeopleChips'); if (!box) return;
+  var arr = leavePeopleNames();
+  var cur = currentLeavePersonInput();
+  var st = box.scrollTop;
+  box.innerHTML = arr.length ? arr.map(function (p) {
+    return '<button type="button" class="chip sm" data-leave-people="' + esc(p) + '" aria-pressed="' + (cur === p ? 'true' : 'false') + '" title="' + esc(p) + '">' + esc(p) + '</button>';
+  }).join('') : '<span class="leave-people-empty">등록된 연차 직원이 없습니다. [+ 추가]로 직원을 등록하거나 이름을 직접 적어 주세요.</span>';
+  box.scrollTop = st;
+  var addBtn = $('#btnLeavePeopleAdd'), mgrBtn = $('#btnLeavePeopleManage');
+  if (addBtn) addBtn.disabled = arr.length >= MAX_LEAVE_PEOPLE;
+  if (mgrBtn) mgrBtn.disabled = !arr.length;
+}
+/* 목록에 없는 이름을 직접 적어 연차를 등록하면 연차 직원 목록(S.settings.leavePeople)에만 자동 추가한다
+   (중복 방지·상한 MAX_LEAVE_PEOPLE) — 업무 작업자 목록에는 절대 넣지 않는다 */
+function ensureLeavePerson(name) {
+  name = String(name || '').trim().slice(0, 30);
+  if (!name || !S || !S.settings || !Array.isArray(S.settings.leavePeople)) return false;
+  if (S.settings.leavePeople.indexOf(name) >= 0) return false;
+  if (S.settings.leavePeople.length >= MAX_LEAVE_PEOPLE) return false;
+  S.settings.leavePeople.push(name);
+  return true;
 }
 function syncLeaveTypeChips() {
   $$('#leaveTypeChips [data-leave-type]').forEach(function (b) {
@@ -1902,7 +1951,7 @@ function goTodayTabFromModal() {
 }
 
 function pushUndo() {
-  undoStack.push(JSON.stringify({ items: S.items, cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, templates: S.settings.templates, customHolidays: S.settings.customHolidays, quickMemo: S.settings.quickMemo, quickMemoOpen: S.settings.quickMemoOpen }));
+  undoStack.push(JSON.stringify({ items: S.items, cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, leavePeople: S.settings.leavePeople, templates: S.settings.templates, customHolidays: S.settings.customHolidays, quickMemo: S.settings.quickMemo, quickMemoOpen: S.settings.quickMemoOpen }));
   if (undoStack.length > 20) undoStack.shift();
 }
 function undoLast() {
@@ -1914,6 +1963,7 @@ function undoLast() {
     if (Array.isArray(o.cats)) S.settings.cats = o.cats.slice();
     if (Array.isArray(o.dueShortcuts)) S.settings.dueShortcuts = o.dueShortcuts.slice();
     if (Array.isArray(o.workers)) S.settings.workers = o.workers.slice();
+    if (Array.isArray(o.leavePeople)) S.settings.leavePeople = o.leavePeople.slice();
     if (Array.isArray(o.templates)) S.settings.templates = o.templates.slice();
     if (Array.isArray(o.customHolidays)) S.settings.customHolidays = normalizeCustomHolidays(o.customHolidays);
     if (typeof o.quickMemo === 'string') S.settings.quickMemo = o.quickMemo;
@@ -1924,7 +1974,7 @@ function undoLast() {
   if (listFilter.owner !== 'all' && listFilter.owner !== '__none' && workerNames().indexOf(listFilter.owner) < 0) listFilter.owner = 'all';
   if (form.editingId && !findById(S.items, form.editingId)) resetForm(true);
   saveState();
-  renderCatChips(); renderDueChips(); updateFormChips();
+  renderCatChips(); renderDueChips(); updateFormChips(); updateOwnerUI();
   renderAll(); renderSettings();
   hideToast();
   toast('방금 한 작업을 되돌렸습니다');
@@ -2821,6 +2871,8 @@ function updateOwnerUI() {
       return '<button type="button" class="chip sm" data-quick-owner="' + esc(o) + '" aria-pressed="' + (cur === o ? 'true' : 'false') + '">' + esc(o) + '</button>';
     }).join('');
   renderOwnerFilter(arr);
+  renderLeavePeopleChips();
+  updateLeaveChipState();
 }
 function renderOwnerFilter(owners) {
   var sel = $('#listOwner'); if (!sel) return;
@@ -2915,7 +2967,7 @@ function resetForm(keepDraft) {
   if ($('#btnLeaveSaveTx')) $('#btnLeaveSaveTx').textContent = '🌴 연차 등록하기';
   if ($('#btnLeaveCancelEdit')) $('#btnLeaveCancelEdit').classList.add('hidden');
   syncLeaveTypeChips();
-  renderLeaveRecent();
+  renderLeavePeopleChips();
   setFormType('task');
   updateFormChips();
   updateOwnerChipState();
@@ -2951,7 +3003,7 @@ function enterEdit(id) {
     $('#leaveMemo').value = it.memo || '';
     if ($('#leaveIcsOn')) $('#leaveIcsOn').checked = false;
     syncLeaveTypeChips();
-    renderLeaveRecent();
+    renderLeavePeopleChips();
     setFormType('leave');
     applyEditUI(it);
     scheduleSaveDraft();
@@ -3036,7 +3088,7 @@ function restoreDraft() {
     if ($('#leavePerson')) $('#leavePerson').value = typeof d.leavePerson === 'string' ? d.leavePerson : '';
     if ($('#leaveMemo')) $('#leaveMemo').value = typeof d.leaveMemo === 'string' ? d.leaveMemo : '';
     syncLeaveTypeChips();
-    renderLeaveRecent();
+    renderLeavePeopleChips();
     renderIcsWhenOptions(normTime(d.time) ? 'm10' : ICS_WHEN_DEFAULT);
     renderSubtaskEditor();
     setFormType(form.type);
@@ -3068,7 +3120,7 @@ function onSubmitForm() {
   var icsWhen = ($('#fIcsWhen') && $('#fIcsWhen').value) || ICS_WHEN_DEFAULT;
   var now = nowISO();
   var subs = collectSubtaskDraft();
-  if (owner && S.settings.workers.indexOf(owner) < 0 && S.settings.workers.length < 30) S.settings.workers.push(owner);
+  if (owner && S.settings.workers.indexOf(owner) < 0 && S.settings.workers.length < MAX_WORKERS) S.settings.workers.push(owner);
   if (form.editingId) {
     var it = findById(S.items, form.editingId);
     if (!it) { resetForm(); renderAll(); return; }
@@ -3147,6 +3199,7 @@ function onSubmitQuick(type) {
   var icsOn = !!((isLeave ? $('#leaveIcsOn') : $('#inIcsOn')).checked);
   var icsWhen = timeVal ? 'm10' : ICS_WHEN_DEFAULT;
   var kindKo = isLeave ? '연차' : '입고';
+  var addedLeaveWorker = false;
   if (form.editingId) {
     var target = findById(S.items, form.editingId);
     if (!target) { resetForm(); renderAll(); return; }
@@ -3163,13 +3216,14 @@ function onSubmitQuick(type) {
     if (!target.cat) target.cat = catName;
     target.updated = now;
     if (target.status === 'done') target.doneAt = due;
+    if (isLeave && ensureLeavePerson(person)) { addedLeaveWorker = true; updateOwnerUI(); }
     saveState();
     resetForm();
     renderAll(); renderSettings();
     hideTaskModal({ skipSave: true });
     var msgE = '';
     if (icsOn) msgE = downloadItemIcs(target, icsWhen) ? ' · 폰 캘린더(.ics) 파일을 내려받았습니다' : '';
-    toast(kindKo + ' 내용을 수정했습니다' + msgE, { undo: true });
+    toast(kindKo + ' 내용을 수정했습니다' + (addedLeaveWorker ? ' · 직원 목록에 추가했습니다' : '') + msgE, { undo: true });
   } else {
     var item = {
       id: genId(), title: title, cat: catName, prio: 'normal', status: 'done', due: due, time: timeVal,
@@ -3179,14 +3233,14 @@ function onSubmitQuick(type) {
     };
     S.items.push(item);
     if (S.settings.cats.indexOf(catName) < 0 && S.settings.cats.length < 20) S.settings.cats.push(catName);
-    if (isLeave) rememberLeavePerson(person);
+    if (isLeave && ensureLeavePerson(person)) { addedLeaveWorker = true; updateOwnerUI(); }
     saveState();
     resetForm();
     renderAll(); renderSettings();
     hideTaskModal({ skipSave: true });
     var msgN = '';
     if (icsOn) msgN = downloadItemIcs(item, icsWhen) ? ' · 폰 캘린더(.ics) 파일을 내려받았습니다' : '';
-    toast(kindKo + '를 등록했습니다 · ‘' + item.title.slice(0, 20) + (item.title.length > 20 ? '…' : '') + '’' + msgN);
+    toast(kindKo + '를 등록했습니다 · ‘' + item.title.slice(0, 20) + (item.title.length > 20 ? '…' : '') + '’' + (addedLeaveWorker ? ' · 직원 목록에 추가했습니다' : '') + msgN);
   }
 }
 
@@ -4075,6 +4129,19 @@ function renderSettings() {
         '</div>';
     }).join('') : '<p class="hint" style="margin-top:0">등록된 작업자가 없습니다. 새 업무 팝업의 작업자 줄이나 아래 [작업자 추가]에서 만들어 보세요.</p>';
   }
+  var lbox = $('#leavePeopleList');
+  if (lbox) {
+    var lps = S.settings.leavePeople || [];
+    lbox.innerHTML = lps.length ? lps.map(function (w, i) {
+      var ln = S.items.filter(function (it) { return entryTypeOf(it) === 'leave' && (it.person || '').trim() === w; }).length;
+      return '<div class="set-row" data-leavep-row="' + i + '">' +
+        '<span class="mng-name">🌴 ' + esc(w) + '</span>' +
+        '<span class="bdg bdg-owner">' + ln + '건</span>' +
+        '<button type="button" class="btn btn-sm" data-lp-act="rename" data-i="' + i + '">수정</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" data-lp-act="del" data-i="' + i + '" aria-label="' + esc(w) + ' 연차 직원 삭제">삭제</button>' +
+        '</div>';
+    }).join('') : '<p class="hint" style="margin-top:0">등록된 연차 직원이 없습니다. 아래 [연차 직원 추가]나 🌴 연차 탭의 [+ 추가]에서 만들어 보세요.</p>';
+  }
   renderCustomHolidays();
   var su = $('#syncUrl');
   if (document.activeElement !== su) su.value = S.settings.syncUrl || '';
@@ -4092,7 +4159,7 @@ function sheetReady() { return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za
 function sheetPayload() {
   return {
     v: 1, items: S.items,
-    settings: { ownerName: S.settings.ownerName, orgName: S.settings.orgName, teamMode: S.settings.teamMode, showStartupAlert: S.settings.showStartupAlert !== false, quickMemo: S.settings.quickMemo || '', quickMemoOpen: S.settings.quickMemoOpen !== false, cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, templates: S.settings.templates, customHolidays: S.settings.customHolidays },
+    settings: { ownerName: S.settings.ownerName, orgName: S.settings.orgName, teamMode: S.settings.teamMode, showStartupAlert: S.settings.showStartupAlert !== false, quickMemo: S.settings.quickMemo || '', quickMemoOpen: S.settings.quickMemoOpen !== false, cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, leavePeople: S.settings.leavePeople, templates: S.settings.templates, customHolidays: S.settings.customHolidays },
     savedAt: nowISO()
   };
 }
@@ -4298,7 +4365,7 @@ function pushSheetNow(silent) {
 function remoteStateFrom(payload) {
   return normalizeState({ items: payload.items, settings: Object.assign({}, {
     ownerName: S.settings.ownerName, orgName: S.settings.orgName, teamMode: S.settings.teamMode, showStartupAlert: S.settings.showStartupAlert !== false, quickMemo: S.settings.quickMemo || '', quickMemoOpen: S.settings.quickMemoOpen !== false,
-    cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, templates: S.settings.templates,
+    cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, leavePeople: S.settings.leavePeople, templates: S.settings.templates,
     customHolidays: S.settings.customHolidays,
     syncUrl: S.settings.syncUrl, syncAuto: S.settings.syncAuto
   }, payload.settings || {}), onboarded: true });
@@ -4309,6 +4376,7 @@ function applyRemote(payload, savedAt) {
   S.settings.cats = incoming.settings.cats;
   S.settings.dueShortcuts = incoming.settings.dueShortcuts;
   S.settings.workers = incoming.settings.workers;
+  S.settings.leavePeople = incoming.settings.leavePeople;
   S.settings.templates = incoming.settings.templates;
   S.settings.customHolidays = incoming.settings.customHolidays;
   S.settings.ownerName = incoming.settings.ownerName;
@@ -4689,6 +4757,7 @@ function applyWorkerRename(i, newName) {
   S.settings.workers[i] = newName;
   S.items.forEach(function (it) { if ((it.owner || '').trim() === old) { it.owner = newName; it.updated = nowISO(); } });
   if (currentOwnerInput() === old) $('#fOwner').value = newName;
+  if (currentLeavePersonInput() === old) $('#leavePerson').value = newName;
   if (listFilter.owner === old) listFilter.owner = newName;
   saveState();
   updateOwnerUI();
@@ -4701,6 +4770,7 @@ function applyWorkerDelete(i) {
   S.items.forEach(function (it) { if ((it.owner || '').trim() === old) { it.owner = ''; it.updated = nowISO(); } });
   S.settings.workers.splice(i, 1);
   if (currentOwnerInput() === old) $('#fOwner').value = '';
+  if (currentLeavePersonInput() === old) $('#leavePerson').value = '';
   if (listFilter.owner === old) listFilter.owner = 'all';
   saveState();
   updateOwnerUI();
@@ -4710,9 +4780,13 @@ function applyWorkerDelete(i) {
 function openWorkerModal(editIdx, source) {
   var isEdit = (editIdx !== null && editIdx !== undefined && editIdx >= 0);
   var cur = isEdit ? (S.settings.workers[editIdx] || '') : '';
+  var addHint = isEdit ? '' : '<p class="hint" style="margin:8px 0 0">여러 명은 쉼표(,)로 나눠 한 번에 넣을 수 있습니다. 줄바꿈으로 된 명단은 그대로 붙여넣으세요(Enter는 등록, Shift+Enter는 줄바꿈).</p>';
+  var nameField = isEdit
+    ? '<input class="inp" id="mworkerName" type="text" maxlength="30" value="' + esc(cur) + '" placeholder="예) 갈민기, 김철수" autocomplete="off">'
+    : '<textarea class="inp" id="mworkerName" rows="2" maxlength="900" placeholder="예) 갈민기, 김철수 (여러 명은 쉼표·줄바꿈으로)" autocomplete="off"></textarea>';
   showModal({
     title: isEdit ? '작업자 이름 변경' : '작업자 추가',
-    html: '<div class="fld"><label for="mworkerName">작업자 이름</label><input class="inp" id="mworkerName" type="text" maxlength="30" value="' + esc(cur) + '" placeholder="예) 갈민기, 김철수" autocomplete="off"></div><div class="md-err" id="mworkerErr"></div>',
+    html: '<div class="fld"><label for="mworkerName">작업자 이름</label>' + nameField + '</div>' + addHint + '<div class="md-err" id="mworkerErr"></div>',
     buttons: [
       { label: '취소' },
       { label: isEdit ? '저장' : '작업자 추가', kind: 'btn-primary', keepOpen: true, onClick: function () { workerModalSubmit(editIdx, source); } }
@@ -4722,7 +4796,7 @@ function openWorkerModal(editIdx, source) {
   if (inp) {
     inp.focus();
     if (isEdit && inp.select) inp.select();
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); workerModalSubmit(editIdx, source); } });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) { e.preventDefault(); workerModalSubmit(editIdx, source); } });
   }
 }
 function workerModalSubmit(editIdx, source) {
@@ -4741,19 +4815,35 @@ function workerModalSubmit(editIdx, source) {
     return;
   }
   if (!name) return fail('작업자 이름을 적어 주세요.');
-  if (S.settings.workers.indexOf(name) >= 0) return fail('‘' + name + '’ 작업자가 이미 있습니다.');
-  if (S.settings.workers.length >= 30) return fail('작업자는 30명까지 등록할 수 있습니다.');
+  /* v1.6.2: 쉼표·줄바꿈으로 나눠 적은 이름을 한 번에 여러 명 등록한다 (예: 직원 24명 명단 붙여넣기) */
+  var names = String(inp.value || '').split(/[,，、;；\r\n]+/).map(function (x) { return x.trim().slice(0, 30); }).filter(Boolean);
+  var uniqNames = uniq(names);
+  if (!uniqNames.length) return fail('작업자 이름을 적어 주세요.');
+  var dup = uniqNames.filter(function (n) { return S.settings.workers.indexOf(n) >= 0; });
+  var fresh = uniqNames.filter(function (n) { return S.settings.workers.indexOf(n) < 0; });
+  if (!fresh.length) return fail(uniqNames.length === 1 ? ('‘' + uniqNames[0] + '’ 작업자가 이미 있습니다.') : '적은 작업자가 이미 모두 있습니다.');
+  var room = MAX_WORKERS - S.settings.workers.length;
+  if (room <= 0) return fail('작업자는 ' + MAX_WORKERS + '명까지 등록할 수 있습니다.');
+  if (fresh.length > room) return fail('작업자는 ' + MAX_WORKERS + '명까지 등록할 수 있습니다. 지금 ' + S.settings.workers.length + '명이라 ' + room + '명만 더 넣을 수 있습니다.');
   pushUndo();
-  S.settings.workers.push(name);
-  if (source === 'today') $('#fOwner').value = name;
+  fresh.forEach(function (n) { S.settings.workers.push(n); });
+  if (fresh.length === 1) {
+    if (source === 'today') $('#fOwner').value = fresh[0];
+    if (source === 'leave') $('#leavePerson').value = fresh[0];
+  }
   saveState();
   hideModal();
   updateOwnerUI();
   renderAll(); renderSettings();
   scheduleSaveDraft();
-  toast('‘' + name + '’ 작업자를 추가했습니다' + (source === 'today' ? ' · 작업자로 선택됨' : ''), { undo: true });
+  var addMsg;
+  if (fresh.length === 1) addMsg = '‘' + fresh[0] + '’ 작업자를 추가했습니다' + (source === 'today' ? ' · 작업자로 선택됨' : (source === 'leave' ? ' · 연차 이름으로 선택됨' : ''));
+  else addMsg = '작업자 ' + fresh.length + '명을 추가했습니다' + (dup.length ? ' (이미 있던 ' + dup.length + '명은 빼고)' : '');
+  toast(addMsg, { undo: true });
 }
-function openWorkerManagerModal() {
+var workerMgrSource = 'today';
+function openWorkerManagerModal(source) {
+  if (source === 'today' || source === 'leave' || source === 'settings') workerMgrSource = source;
   var ws = S.settings.workers || [];
   var html = '<div class="mng-list" id="mworkerMgrList">' + (ws.length ? ws.map(function (w, i) {
     var n = S.items.filter(function (it) { return (it.owner || '').trim() === w; }).length;
@@ -4770,7 +4860,7 @@ function openWorkerManagerModal() {
     html: html,
     buttons: [
       { label: '닫기' },
-      { label: '+ 작업자 추가', kind: 'btn-primary', keepOpen: true, onClick: function () { openWorkerModal(null, 'today'); } }
+      { label: '+ 작업자 추가', kind: 'btn-primary', keepOpen: true, onClick: function () { openWorkerModal(null, workerMgrSource); } }
     ]
   });
   $$('#mworkerMgrList input').forEach(function (inp) {
@@ -4827,6 +4917,156 @@ function workerDeleteFromSettings(i) {
   }, 'btn-danger');
 }
 
+/* ---------- v1.6.2: 🌴 연차 전용 직원(leavePeople) 추가·이름 변경·삭제 — 업무 작업자(workers)와 완전히 따로 ---------- */
+function leavePersonCheck(i, newName) {
+  if (!newName) return '이름을 적어 주세요.';
+  if (newName === S.settings.leavePeople[i]) return 'SAME';
+  if (S.settings.leavePeople.indexOf(newName) >= 0) return '같은 이름이 이미 있습니다.';
+  return '';
+}
+function applyLeavePersonRename(i, newName) {
+  var old = S.settings.leavePeople[i]; if (old == null) return;
+  pushUndo();
+  S.settings.leavePeople[i] = newName;
+  /* 이미 등록한 연차 기록의 이름도 함께 바꾼다 (제목 ‘이름 구분’의 앞부분도 같이) */
+  S.items.forEach(function (it) {
+    if (entryTypeOf(it) === 'leave' && (it.person || '').trim() === old) {
+      it.person = newName;
+      if ((it.title || '').indexOf(old + ' ') === 0) it.title = newName + it.title.slice(old.length);
+      it.updated = nowISO();
+    }
+  });
+  if (currentLeavePersonInput() === old) $('#leavePerson').value = newName;
+  saveState();
+  renderLeavePeopleChips();
+  updateLeaveChipState();
+  renderAll(); renderSettings();
+  scheduleSaveDraft();
+}
+function applyLeavePersonDelete(i) {
+  var old = S.settings.leavePeople[i]; if (old == null) return;
+  pushUndo();
+  S.settings.leavePeople.splice(i, 1);
+  if (currentLeavePersonInput() === old) $('#leavePerson').value = '';
+  saveState();
+  renderLeavePeopleChips();
+  renderAll(); renderSettings();
+  scheduleSaveDraft();
+}
+function openLeavePersonModal(editIdx) {
+  var isEdit = (editIdx !== null && editIdx !== undefined && editIdx >= 0);
+  var cur = isEdit ? (S.settings.leavePeople[editIdx] || '') : '';
+  var hint = isEdit ? '' : '<p class="hint" style="margin:8px 0 0">여러 명은 쉼표(,)로 나눠 한 번에 넣을 수 있습니다. 줄바꿈으로 된 명단은 그대로 붙여넣으세요(Enter는 추가, Shift+Enter는 줄바꿈).</p>';
+  var field = isEdit
+    ? '<input class="inp" id="mleaveName" type="text" maxlength="30" value="' + esc(cur) + '" placeholder="예) 김민수" autocomplete="off">'
+    : '<textarea class="inp" id="mleaveName" rows="2" maxlength="2000" placeholder="예) 김민수, 이영희 (여러 명은 쉼표·줄바꿈으로)" autocomplete="off"></textarea>';
+  showModal({
+    title: isEdit ? '연차 직원 이름 변경' : '연차 직원 추가',
+    html: '<div class="fld"><label for="mleaveName">연차 직원 이름</label>' + field + '</div>' + hint + '<div class="md-err" id="mleaveErr"></div>',
+    buttons: [
+      { label: '취소' },
+      { label: isEdit ? '저장' : '추가', kind: 'btn-primary', keepOpen: true, onClick: function () { leavePersonModalSubmit(editIdx); } }
+    ]
+  });
+  var inp = $('#mleaveName');
+  if (inp) {
+    inp.focus();
+    if (isEdit && inp.select) inp.select();
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) { e.preventDefault(); leavePersonModalSubmit(editIdx); } });
+  }
+}
+function leavePersonModalSubmit(editIdx) {
+  var inp = $('#mleaveName'); if (!inp) return;
+  var err = $('#mleaveErr');
+  function fail(m) { if (err) err.textContent = m; inp.focus(); }
+  var isEdit = (editIdx !== null && editIdx !== undefined && editIdx >= 0);
+  if (isEdit) {
+    var newName = String(inp.value || '').trim().slice(0, 30);
+    var chk = leavePersonCheck(editIdx, newName);
+    if (chk === 'SAME') return fail('이름이 그대로입니다.');
+    if (chk) return fail(chk);
+    applyLeavePersonRename(editIdx, newName);
+    hideModal();
+    toast('연차 직원 이름을 ‘' + newName + '’(으)로 바꿨습니다 · 연차 기록에도 반영', { undo: true });
+    return;
+  }
+  var names = String(inp.value || '').split(/[,，、;；\r\n]+/).map(function (x) { return x.trim().slice(0, 30); }).filter(Boolean);
+  var uniqNames = uniq(names);
+  if (!uniqNames.length) return fail('이름을 적어 주세요.');
+  var dup = uniqNames.filter(function (n) { return S.settings.leavePeople.indexOf(n) >= 0; });
+  var fresh = uniqNames.filter(function (n) { return S.settings.leavePeople.indexOf(n) < 0; });
+  if (!fresh.length) return fail(uniqNames.length === 1 ? ('‘' + uniqNames[0] + '’ 이름이 이미 있습니다.') : '적은 이름이 이미 모두 있습니다.');
+  var room = MAX_LEAVE_PEOPLE - S.settings.leavePeople.length;
+  if (room <= 0) return fail('연차 직원은 ' + MAX_LEAVE_PEOPLE + '명까지 등록할 수 있습니다.');
+  if (fresh.length > room) return fail('연차 직원은 ' + MAX_LEAVE_PEOPLE + '명까지 등록할 수 있습니다. 지금 ' + S.settings.leavePeople.length + '명이라 ' + room + '명만 더 넣을 수 있습니다.');
+  pushUndo();
+  fresh.forEach(function (n) { S.settings.leavePeople.push(n); });
+  if (fresh.length === 1) $('#leavePerson').value = fresh[0];
+  saveState();
+  hideModal();
+  renderLeavePeopleChips();
+  updateLeaveChipState();
+  renderAll(); renderSettings();
+  scheduleSaveDraft();
+  var msg = (fresh.length === 1)
+    ? ('연차 직원 ‘' + fresh[0] + '’을(를) 추가했습니다 · 연차 이름으로 선택됨')
+    : ('연차 직원 ' + fresh.length + '명을 추가했습니다' + (dup.length ? ' (이미 있던 ' + dup.length + '명은 빼고)' : ''));
+  toast(msg, { undo: true });
+}
+function openLeavePeopleManagerModal() {
+  var ws = leavePeopleNames();
+  var html = '<div class="mng-list" id="mleaveMgrList">' + (ws.length ? ws.map(function (w, i) {
+    var n = S.items.filter(function (it) { return entryTypeOf(it) === 'leave' && (it.person || '').trim() === w; }).length;
+    return '<div class="mng-row" data-mleave-row="' + i + '">' +
+      '<input class="inp" type="text" maxlength="30" value="' + esc(w) + '" aria-label="연차 직원 ' + (i + 1) + ' 이름">' +
+      '<span class="bdg bdg-owner">' + n + '건</span>' +
+      '<button type="button" class="btn btn-sm" data-lp-act="rename" data-i="' + i + '">변경</button>' +
+      '<button type="button" class="btn btn-sm btn-danger" data-lp-act="del" data-i="' + i + '">삭제</button>' +
+      '</div>';
+  }).join('') : '<p class="hint" style="margin-top:0">등록된 연차 직원이 없습니다. [+ 연차 직원 추가]로 만들어 보세요.</p>') +
+    '</div><div class="md-err" id="mleaveMgrErr"></div><p class="hint">🌴 연차 탭의 직원 선택 버튼에 이 순서대로 보입니다. 이름을 바꾸면 이미 등록한 연차 기록의 이름도 함께 바뀝니다. 업무 탭의 작업자 목록과는 따로 관리되고, 구글 시트 동기화로 폰·PC에 똑같이 공유됩니다.</p>';
+  showModal({
+    title: '연차 직원 관리',
+    html: html,
+    buttons: [
+      { label: '닫기' },
+      { label: '+ 연차 직원 추가', kind: 'btn-primary', keepOpen: true, onClick: function () { openLeavePersonModal(null); } }
+    ]
+  });
+  $$('#mleaveMgrList input').forEach(function (inp) {
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        var row = inp.closest('[data-mleave-row]');
+        if (row) leavePersonRenameFromMgr(parseInt(row.getAttribute('data-mleave-row'), 10));
+      }
+    });
+  });
+}
+function leavePersonRenameFromMgr(i) {
+  var row = $('[data-mleave-row="' + i + '"]'); if (!row) return;
+  var inp = row.querySelector('input');
+  var newName = String(inp.value || '').trim().slice(0, 30);
+  var err = $('#mleaveMgrErr');
+  var chk = leavePersonCheck(i, newName);
+  if (chk === 'SAME') { if (err) err.textContent = '이름이 그대로입니다.'; return; }
+  if (chk) { if (err) err.textContent = chk; inp.focus(); return; }
+  applyLeavePersonRename(i, newName);
+  hideModal();
+  toast('연차 직원 이름을 ‘' + newName + '’(으)로 바꿨습니다 · 연차 기록에도 반영', { undo: true });
+}
+function leavePersonDeleteFromMgr(i) {
+  var old = S.settings.leavePeople[i]; if (old == null) return;
+  hideModal();
+  applyLeavePersonDelete(i);
+  toast('연차 직원 ‘' + old + '’을(를) 목록에서 지웠습니다 · 연차 기록은 그대로', { undo: true });
+}
+function leavePersonDeleteFromSettings(i) {
+  var old = S.settings.leavePeople[i]; if (old == null) return;
+  applyLeavePersonDelete(i);
+  toast('연차 직원 ‘' + old + '’을(를) 목록에서 지웠습니다 · 연차 기록은 그대로', { undo: true });
+}
+
 /* ------------------------------ 자료 관리 ------------------------------ */
 function addSamples() {
   pushUndo();
@@ -4859,7 +5099,7 @@ function backupPayload() {
     items: S.items,
     settings: {
       ownerName: S.settings.ownerName, orgName: S.settings.orgName, teamMode: S.settings.teamMode, showStartupAlert: S.settings.showStartupAlert !== false, quickMemo: S.settings.quickMemo || '', quickMemoOpen: S.settings.quickMemoOpen !== false,
-      cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, templates: S.settings.templates,
+      cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, leavePeople: S.settings.leavePeople, templates: S.settings.templates,
       customHolidays: S.settings.customHolidays
     }
   };
@@ -4903,14 +5143,14 @@ function restoreBackup(obj) {
     items: obj.items,
     settings: Object.assign({}, {
       ownerName: S.settings.ownerName, orgName: S.settings.orgName, teamMode: S.settings.teamMode, showStartupAlert: S.settings.showStartupAlert !== false, quickMemo: S.settings.quickMemo || '', quickMemoOpen: S.settings.quickMemoOpen !== false,
-      cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, templates: S.settings.templates,
+      cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, leavePeople: S.settings.leavePeople, templates: S.settings.templates,
       customHolidays: S.settings.customHolidays,
       syncUrl: S.settings.syncUrl, syncAuto: S.settings.syncAuto
     }, (obj.settings && typeof obj.settings === 'object') ? obj.settings : {}),
     onboarded: true
   });
   S.items = incoming.items;
-  ['ownerName', 'orgName', 'teamMode', 'showStartupAlert', 'quickMemo', 'quickMemoOpen', 'cats', 'dueShortcuts', 'workers', 'templates', 'customHolidays'].forEach(function (k) { S.settings[k] = incoming.settings[k]; });
+  ['ownerName', 'orgName', 'teamMode', 'showStartupAlert', 'quickMemo', 'quickMemoOpen', 'cats', 'dueShortcuts', 'workers', 'leavePeople', 'templates', 'customHolidays'].forEach(function (k) { S.settings[k] = incoming.settings[k]; });
   S.onboarded = true;
   if (S.settings.cats.indexOf(form.cat) < 0) form.cat = S.settings.cats[0] || '기타';
   if (listFilter.cat !== 'all' && S.settings.cats.indexOf(listFilter.cat) < 0) listFilter.cat = 'all';
@@ -5041,12 +5281,17 @@ function bindEvents() {
     syncLeaveTypeChips();
     scheduleSaveDraft();
   });
-  $('#leaveRecentChips').addEventListener('click', function (e) {
-    var rb = e.target.closest ? e.target.closest('[data-leave-person]') : null;
+  $('#leavePeopleChips').addEventListener('click', function (e) {
+    var rb = e.target.closest ? e.target.closest('[data-leave-people]') : null;
     if (!rb) return;
-    $('#leavePerson').value = rb.getAttribute('data-leave-person');
+    $('#leavePerson').value = rb.getAttribute('data-leave-people');
+    updateLeaveChipState();
     scheduleSaveDraft();
   });
+  $('#btnLeavePeopleAdd').addEventListener('click', function () { openLeavePersonModal(null); });
+  $('#btnLeavePeopleManage').addEventListener('click', openLeavePeopleManagerModal);
+  $('#leavePerson').addEventListener('input', function () { updateLeaveChipState(); });
+  $('#leavePerson').addEventListener('change', function () { updateLeaveChipState(); });
   ['#inDue', '#inItem', '#inQty', '#inMemo', '#inTime', '#leaveDue', '#leavePerson', '#leaveMemo'].forEach(function (sel) {
     var qel = $(sel); if (!qel) return;
     qel.addEventListener('input', function () { scheduleSaveDraft(); });
@@ -5123,8 +5368,9 @@ function bindEvents() {
   $('#btnDueManage').addEventListener('click', openDueManagerModal);
   $('#btnDueShortcutAdd').addEventListener('click', function () { openDueModal(null); });
   $('#btnWorkerAddToday').addEventListener('click', function () { openWorkerModal(null, 'today'); });
-  $('#btnWorkerManageToday').addEventListener('click', openWorkerManagerModal);
+  $('#btnWorkerManageToday').addEventListener('click', function () { openWorkerManagerModal('today'); });
   $('#btnWorkerOpenMgr').addEventListener('click', function () { openWorkerModal(null, 'settings'); });
+  $('#btnLeavePeopleAddSet').addEventListener('click', function () { openLeavePersonModal(null); });
 
   /* 위임 클릭 : 칩·빠른 마감일·작업자·수정·삭제·완료 토글·기간 칩·분류 버튼·캘린더 날짜 */
   document.addEventListener('click', function (e) {
@@ -5203,7 +5449,7 @@ function bindEvents() {
 
   /* 위임 클릭 : 팝업 안의 관리 동작(분류·마감일 단축 버튼·작업자) */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-ds-kind],[data-ds-week],[data-ds-wd],[data-ds-n],[data-ds-act],[data-mcat-act],[data-wm-act],[data-worker-act],[data-tpl-mg]') : null;
+    var el = e.target.closest ? e.target.closest('[data-ds-kind],[data-ds-week],[data-ds-wd],[data-ds-n],[data-ds-act],[data-mcat-act],[data-wm-act],[data-worker-act],[data-lp-act],[data-tpl-mg]') : null;
     if (!el) return;
     if (el.hasAttribute('data-tpl-mg')) {
       tplManagerAction(el.getAttribute('data-tpl-mg'), parseInt(el.getAttribute('data-i'), 10));
@@ -5231,6 +5477,13 @@ function bindEvents() {
     if (el.hasAttribute('data-worker-act')) {
       var wj = parseInt(el.getAttribute('data-i'), 10);
       if (el.getAttribute('data-worker-act') === 'edit') openWorkerModal(wj, 'settings'); else if (el.getAttribute('data-worker-act') === 'del') workerDeleteFromSettings(wj);
+      return;
+    }
+    if (el.hasAttribute('data-lp-act')) {
+      var li = parseInt(el.getAttribute('data-i'), 10);
+      var inMgr = !!el.closest('[data-mleave-row]');
+      if (el.getAttribute('data-lp-act') === 'rename') { if (inMgr) leavePersonRenameFromMgr(li); else openLeavePersonModal(li); }
+      else if (el.getAttribute('data-lp-act') === 'del') { if (inMgr) leavePersonDeleteFromMgr(li); else leavePersonDeleteFromSettings(li); }
       return;
     }
   });
@@ -5385,7 +5638,7 @@ function init() {
   if ($('#inDue')) $('#inDue').value = selectedDate;
   if ($('#leaveDue')) $('#leaveDue').value = selectedDate;
   syncLeaveTypeChips();
-  renderLeaveRecent();
+  renderLeavePeopleChips();
   $('#todayPill').textContent = (td.getMonth() + 1) + '.' + td.getDate() + ' ' + WD_KO[td.getDay()] + '요일';
 
   var rg0 = presetRange('thisWeek');
