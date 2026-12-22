@@ -3945,9 +3945,10 @@ function renderDashboard() {
   var ws = startOfWeek(t), we = addDays(ws, 6), ms = startOfMonth(t), me = endOfMonth(t);
   function pstat(a, b) {
     var as = ymd(a), bs = ymd(b);
-    var inP = S.items.filter(function (it) { return it.due && it.due >= as && it.due <= bs; });
+    /* v1.6: 입고·연차 빠른 기록은 업무 완료율 계산에서 뺀다 */
+    var inP = S.items.filter(function (it) { return entryTypeOf(it) === 'task' && it.due && it.due >= as && it.due <= bs; });
     var doneN = inP.filter(function (it) { return it.status === 'done'; }).length;
-    var doneAny = S.items.filter(function (it) { return it.status === 'done' && it.doneAt && it.doneAt >= as && it.doneAt <= bs; }).length;
+    var doneAny = S.items.filter(function (it) { return entryTypeOf(it) === 'task' && it.status === 'done' && it.doneAt && it.doneAt >= as && it.doneAt <= bs; }).length;
     return { total: inP.length, done: doneN, doneAny: doneAny, rate: inP.length ? Math.round(doneN / inP.length * 100) : null };
   }
   var wk = pstat(ws, we), mo = pstat(ms, me);
