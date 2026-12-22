@@ -1,0 +1,21 @@
+{
+  "name": "스케줄 관리 · D-day & 주간보고",
+  "short_name": "스케줄 관리",
+  "description": "갈민기님 개인용 스케줄 관리 — 캘린더, 할 일, D-day, 주간·월간 보고서, 구글 시트 동기화.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#F2F5F9",
+  "theme_color": "#162238",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
