@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#162238">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="업무명·분류·우선순위·마감일을 버튼으로 빠르게 적고 D-day, 주간·월간 보고서를 한 번에 만드는 가벼운 스케줄 관리 웹앱">
+<meta name="description" content="일정명·분류·우선순위·마감일을 버튼으로 빠르게 적고 D-day, 주간·월간 보고서를 한 번에 만드는 가벼운 스케줄 관리 웹앱">
 <title>스케줄 관리 · D-day &amp; 주간보고</title>
 <meta name="apple-mobile-web-app-title" content="스케줄 관리">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -534,7 +534,7 @@ select.inp{padding-right:8px}
 .modal-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .modal-acts .btn{flex:1 1 auto;min-width:110px}
 
-/* ---------- 업무 등록·수정 팝업 (캘린더 날짜 클릭 · 새 업무) ---------- */
+/* ---------- 일정 등록·수정 팝업 (캘린더 날짜 클릭 · 새 일정) ---------- */
 .task-modal-ov{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
 .task-modal{width:100%;max-width:640px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);background:#fff;border-radius:18px;box-shadow:0 30px 60px -20px rgba(15,23,42,.6);display:flex;flex-direction:column;overflow:hidden}
 .tm-head{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 10px;border-bottom:1px solid var(--line2);flex:0 0 auto}
@@ -707,14 +707,14 @@ body.is-demo .demo-hide{display:none !important}
     </div>
   </div>
   <div class="card cal-card">
-    <h2><svg class="ic"><use href="#i-cal"/></svg><span id="calH2Tx">월간 캘린더</span><small>날짜를 누르면 업무·입고·연차 등록 팝업이 열립니다</small></h2>
+    <h2><svg class="ic"><use href="#i-cal"/></svg><span id="calH2Tx">월간 캘린더</span><small>날짜를 누르면 일정·입고·연차 등록 팝업이 열립니다</small></h2>
     <div class="cal-tools">
       <button type="button" class="cal-overdue-btn hidden" id="calOverdueBtn"><svg class="ic"><use href="#i-alert"/></svg><span id="calOverdueTx">지연 0건</span></button>
       <div class="cal-owner-wrap">
         <label for="calOwner">작업자</label>
         <select class="inp cal-owner-sel" id="calOwner" aria-label="캘린더 작업자 필터"><option value="all">전체</option></select>
       </div>
-      <button type="button" class="btn btn-sm btn-primary cal-new" id="btnNewTaskCal" aria-label="새 업무 적기"><svg class="ic ic-sm"><use href="#i-plus"/></svg>새 업무</button>
+      <button type="button" class="btn btn-sm btn-primary cal-new" id="btnNewTaskCal" aria-label="새 일정 적기"><svg class="ic ic-sm"><use href="#i-plus"/></svg>새 일정</button>
     </div>
     <div class="cal-top">
       <button type="button" class="btn cal-nav-btn" id="calPrev" aria-label="이전 달"><svg class="ic"><use href="#i-chev-l"/></svg>이전 달</button>
@@ -732,7 +732,7 @@ body.is-demo .demo-hide{display:none !important}
     </div>
     <div class="cal-wd" aria-hidden="true"><span class="wd-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="wd-sat">토</span></div>
     <div class="cal-grid" id="calGrid" role="group" aria-label="월간 날짜"></div>
-    <p class="hint cal-foot">색은 그 날짜 업무의 상태입니다(빨강 지연 · 파랑 진행중 · 회색 보류 · 초록 완료). 📦 입고는 초록, 🌴 연차는 주황 배지로 업무와 구분되고, 날짜를 누른 팝업 위의 <b>📋 업무 | 📦 입고 | 🌴 연차</b> 탭에서 바로 빠르게 등록할 수 있습니다. 공휴일은 날짜와 이름이 빨간색으로 표시됩니다. 2025~2050년 한국 공휴일(설날·추석·부처님오신날·대체공휴일 포함)이 들어 있고, 내가 추가한 쉬는 날도 공휴일과 같이 빨간색으로 표시됩니다. 마감일이 없는 업무는 적어 둔(작성) 날짜에 표시됩니다. 날짜 칸을 누르면 그 날짜 기준 ‘업무 등록’ 팝업이 열리고(그날 업무 요약 + 새 업무 적기), 새 업무의 마감일도 그 날짜로 기본 입력됩니다. 팝업 안 [할 일 탭에서 보기]를 누르면 ‘할 일’ 탭이 그 날짜로 열립니다. 위의 작업자 필터로 달력과 월간 요약을 한 사람 기준으로 걸러 볼 수 있고, 지연 업무가 있으면 ⚠ 지연 N건 배지로 바로 확인할 수 있습니다. 오른쪽 <b>월간 / 주간</b> 버튼으로 보기를 바꾸면 선택한 날짜가 들어 있는 일~토 7일을 큼직하게 펼쳐 볼 수 있고(이전 주 · 다음 주 · 이번 주), 시간을 넣은 업무는 칩에 <b>14:00</b>처럼 시간이 함께 보입니다. 달력 아래 <b>📌 빠른 메모</b>에는 날짜와 상관없는 메모·연락처를 적어 두면 바로 자동 저장됩니다.</p>
+    <p class="hint cal-foot">색은 그 날짜 일정의 상태입니다(빨강 지연 · 파랑 진행중 · 회색 보류 · 초록 완료). 📦 입고는 초록, 🌴 연차는 주황 배지로 일정과 구분되고, 날짜를 누른 팝업 위의 <b>📋 일정 | 📦 입고 | 🌴 연차</b> 탭에서 바로 빠르게 등록할 수 있습니다. 공휴일은 날짜와 이름이 빨간색으로 표시됩니다. 2025~2050년 한국 공휴일(설날·추석·부처님오신날·대체공휴일 포함)이 들어 있고, 내가 추가한 쉬는 날도 공휴일과 같이 빨간색으로 표시됩니다. 마감일이 없는 일정은 적어 둔(작성) 날짜에 표시됩니다. 날짜 칸을 누르면 그 날짜 기준 ‘일정 등록’ 팝업이 열리고(그날 일정 요약 + 새 일정 적기), 새 일정의 마감일도 그 날짜로 기본 입력됩니다. 팝업 안 [할 일 탭에서 보기]를 누르면 ‘할 일’ 탭이 그 날짜로 열립니다. 위의 작업자 필터로 달력과 월간 요약을 한 사람 기준으로 걸러 볼 수 있고, 지연 일정이 있으면 ⚠ 지연 N건 배지로 바로 확인할 수 있습니다. 오른쪽 <b>월간 / 주간</b> 버튼으로 보기를 바꾸면 선택한 날짜가 들어 있는 일~토 7일을 큼직하게 펼쳐 볼 수 있고(이전 주 · 다음 주 · 이번 주), 시간을 넣은 일정은 칩에 <b>14:00</b>처럼 시간이 함께 보입니다. 달력 아래 <b>📌 빠른 메모</b>에는 날짜와 상관없는 메모·연락처를 적어 두면 바로 자동 저장됩니다.</p>
     <p class="hint cal-hol-note hidden" id="calHolNote"></p>
   </div>
   <div class="card qm-card" id="quickMemoCard">
@@ -756,7 +756,7 @@ body.is-demo .demo-hide{display:none !important}
   <div class="date-bar" id="todayDateBar">
     <div class="db-main"><svg class="ic"><use href="#i-cal"/></svg><span class="db-date" id="todayDateLabel">할 일</span><span class="db-tag" id="todayDateTag">오늘</span></div>
     <button type="button" class="btn btn-sm btn-navy hidden" id="btnBackToday"><svg class="ic ic-sm"><use href="#i-undo"/></svg>오늘로 돌아가기</button>
-    <button type="button" class="btn btn-sm btn-primary db-new" id="btnNewTaskToday" aria-label="새 업무 적기"><svg class="ic ic-sm"><use href="#i-plus"/></svg>새 업무</button>
+    <button type="button" class="btn btn-sm btn-primary db-new" id="btnNewTaskToday" aria-label="새 일정 적기"><svg class="ic ic-sm"><use href="#i-plus"/></svg>새 일정</button>
   </div>
   <div class="stats" id="todayStats">
     <div class="stat doing"><span class="lb"><svg class="ic ic-sm"><use href="#i-pencil"/></svg>진행 중</span><span class="num" id="stDoing">0<small>건</small></span></div>
@@ -779,11 +779,11 @@ body.is-demo .demo-hide{display:none !important}
 <!-- ===================== ③ 검색·엑셀 (표) ===================== -->
 <section class="tab" id="tab-list" role="tabpanel" aria-labelledby="tabBtnList">
   <div class="card">
-    <h2><svg class="ic"><use href="#i-search"/></svg>검색·엑셀<small>모든 날짜의 업무를 표로 보고 엑셀로 내려받기</small></h2>
+    <h2><svg class="ic"><use href="#i-search"/></svg>검색·엑셀<small>모든 날짜의 일정을 표로 보고 엑셀로 내려받기</small></h2>
     <div class="filter-grid">
       <div class="fld wide">
         <label for="listQ">키워드 검색</label>
-        <div class="search-wrap"><svg class="ic"><use href="#i-search"/></svg><input class="inp" id="listQ" type="search" placeholder="업무명·메모·담당자에서 찾기" autocomplete="off"></div>
+        <div class="search-wrap"><svg class="ic"><use href="#i-search"/></svg><input class="inp" id="listQ" type="search" placeholder="일정명·메모·담당자에서 찾기" autocomplete="off"></div>
       </div>
       <div class="fld">
         <label for="listStatus">상태</label>
@@ -833,19 +833,19 @@ body.is-demo .demo-hide{display:none !important}
   </div>
 
   <div class="card tbl-card">
-    <div class="bulk-bar hidden" id="listBulkBar" role="region" aria-label="선택한 업무 일괄 처리">
+    <div class="bulk-bar hidden" id="listBulkBar" role="region" aria-label="선택한 일정 일괄 처리">
       <span class="bulk-count" id="listBulkCount">0건 선택</span>
       <button type="button" class="btn btn-sm btn-bulk-done" id="btnBulkDone"><svg class="ic ic-sm"><use href="#i-check"/></svg>선택 완료</button>
       <button type="button" class="btn btn-sm btn-bulk-del" id="btnBulkDel"><svg class="ic ic-sm"><use href="#i-trash"/></svg>선택 삭제</button>
       <button type="button" class="btn btn-sm" id="btnBulkClear">선택 해제</button>
     </div>
     <div class="tbl-meta">
-      <div class="list-head"><span>업무 표</span><span id="listCount">전체 0건</span></div>
+      <div class="list-head"><span>일정 표</span><span id="listCount">전체 0건</span></div>
       <span class="tbl-hint hidden" id="tblScrollHint"><svg class="ic"><use href="#i-info"/></svg>표를 좌우로 밀어서 더 보기</span>
     </div>
     <div class="tbl-wrap" id="listTableWrap" role="region" aria-label="검색 결과 표" tabindex="0">
       <table class="xls-tbl" id="listTable">
-        <thead><tr><th class="c-sel"><input type="checkbox" id="listSelAll" aria-label="전체 선택" title="전체 선택"></th><th class="c-st">상태</th><th class="c-cat">분류</th><th>업무명</th><th class="c-owner">작업자</th><th class="c-due">마감일</th><th class="c-act">체크·수정·삭제</th></tr></thead>
+        <thead><tr><th class="c-sel"><input type="checkbox" id="listSelAll" aria-label="전체 선택" title="전체 선택"></th><th class="c-st">상태</th><th class="c-cat">분류</th><th>일정명</th><th class="c-owner">작업자</th><th class="c-due">마감일</th><th class="c-act">체크·수정·삭제</th></tr></thead>
         <tbody id="listRows"></tbody>
       </table>
     </div>
@@ -879,7 +879,7 @@ body.is-demo .demo-hide{display:none !important}
       <div class="rep-line">
         <span class="lbl">모드</span>
         <div class="toggle" role="group" aria-label="보고서 모드">
-          <button type="button" id="rpModeStd" aria-pressed="true">1인용 · 내 업무만</button>
+          <button type="button" id="rpModeStd" aria-pressed="true">1인용 · 내 일정만</button>
           <button type="button" id="rpModeTeam" aria-pressed="false">팀 취합용 · 담당자별 묶음</button>
         </div>
       </div>
@@ -888,7 +888,7 @@ body.is-demo .demo-hide{display:none !important}
         <select class="inp" id="rpOwner" aria-label="보고서 작업자 필터" style="width:auto;max-width:100%;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px;font-weight:800"></select>
       </div>
     </div>
-    <p class="hint">완료 실적(①)은 기간 안에 완료한 업무, 진행 중(②)은 아직 진행중인 업무, 차주 계획(③)은 다음 기간이 마감인 업무, 지연·이슈(④)는 마감이 지났거나 보류 중인 업무를 자동으로 나눠 담습니다. <b>작업자</b>에서 특정 작업자나 ‘작업자별 묶어 보기’를 고르면 화면·복사·A4 PDF·엑셀 모두 그 기준으로 만들어집니다.</p>
+    <p class="hint">완료 실적(①)은 기간 안에 완료한 일정, 진행 중(②)은 아직 진행중인 일정, 차주 계획(③)은 다음 기간이 마감인 일정, 지연·이슈(④)는 마감이 지났거나 보류 중인 일정을 자동으로 나눠 담습니다. <b>작업자</b>에서 특정 작업자나 ‘작업자별 묶어 보기’를 고르면 화면·복사·A4 PDF·엑셀 모두 그 기준으로 만들어집니다.</p>
   </div>
 
   <div class="card">
@@ -933,10 +933,10 @@ body.is-demo .demo-hide{display:none !important}
       <div class="dash-tile">
         <div class="tl"><svg class="ic ic-sm"><use href="#i-alert"/></svg>지연 건수</div>
         <div class="tv" id="dOverdue" style="color:#B91C1C">0<small>건</small></div>
-        <div class="ts" id="dOverdueSub">마감일이 지난 미완료 업무</div>
+        <div class="ts" id="dOverdueSub">마감일이 지난 미완료 일정</div>
       </div>
       <div class="dash-tile">
-        <div class="tl"><svg class="ic ic-sm"><use href="#i-list"/></svg>전체 업무</div>
+        <div class="tl"><svg class="ic ic-sm"><use href="#i-list"/></svg>전체 일정</div>
         <div class="tv" id="dTotal">0<small>건</small></div>
         <div class="ts" id="dStateSub">—</div>
       </div>
@@ -944,7 +944,7 @@ body.is-demo .demo-hide{display:none !important}
   </div>
 
   <div class="card">
-    <h2><svg class="ic"><use href="#i-chart"/></svg>분류별 업무 건수</h2>
+    <h2><svg class="ic"><use href="#i-chart"/></svg>분류별 일정 건수</h2>
     <div class="bars" id="catBars"></div>
     <p class="hint">막대 길이는 가장 많은 분류를 100%로 놓고 비교한 값입니다.</p>
   </div>
@@ -958,13 +958,13 @@ body.is-demo .demo-hide{display:none !important}
     <div class="fld">
       <span class="lbl">사용 모드</span>
       <div class="toggle" role="group" aria-label="사용 모드">
-        <button type="button" id="setModeStd" aria-pressed="true">1인용 · 내 업무만</button>
+        <button type="button" id="setModeStd" aria-pressed="true">1인용 · 내 일정만</button>
         <button type="button" id="setModeTeam" aria-pressed="false">팀 취합용 · 담당자별 묶음</button>
       </div>
-      <p class="hint">작업자는 ‘할 일’ 탭의 새 업무 팝업(또는 ‘현황·설정’)에서 항상 고를 수 있고, 목록에서도 작업자로 걸러 볼 수 있습니다. 이 설정은 보고서의 기본 모드(1인용 / 팀 취합용·작업자별 묶음)를 정합니다.</p>
+      <p class="hint">작업자는 ‘할 일’ 탭의 새 일정 팝업(또는 ‘현황·설정’)에서 항상 고를 수 있고, 목록에서도 작업자로 걸러 볼 수 있습니다. 이 설정은 보고서의 기본 모드(1인용 / 팀 취합용·작업자별 묶음)를 정합니다.</p>
     </div>
     <label class="check-row" for="setShowStartupAlert"><input type="checkbox" id="setShowStartupAlert" checked> 앱 열 때 오늘 마감·지연 알림 보기</label>
-    <p class="hint" style="margin:4px 0 10px">앱을 열었을 때 오늘 마감(D-DAY)이나 지연된 업무가 있으면 캘린더 위에 알림 배너를 띄웁니다. 배너의 [오늘 닫기]를 누르면 그날은 다시 뜨지 않습니다. 이 설정은 JSON 백업과 구글 시트 동기화에도 함께 저장됩니다.</p>
+    <p class="hint" style="margin:4px 0 10px">앱을 열었을 때 오늘 마감(D-DAY)이나 지연된 일정이 있으면 캘린더 위에 알림 배너를 띄웁니다. 배너의 [오늘 닫기]를 누르면 그날은 다시 뜨지 않습니다. 이 설정은 JSON 백업과 구글 시트 동기화에도 함께 저장됩니다.</p>
     <button type="button" class="btn btn-primary" id="btnSaveBasic"><svg class="ic"><use href="#i-save"/></svg>기본 설정 저장</button>
   </div>
 
@@ -976,7 +976,7 @@ body.is-demo .demo-hide{display:none !important}
       <button type="button" class="btn btn-primary btn-sm" id="btnCustomHolAdd"><svg class="ic ic-sm"><use href="#i-plus"/></svg>쉬는 날 추가</button>
     </div>
     <div id="customHolList"></div>
-    <p class="hint" id="customHolHint">회사 창립일·팀 휴가·임시공휴일처럼 내가 정한 쉬는 날을 추가하면 캘린더에 공휴일처럼 빨간 날(날짜 숫자 빨강 + 짧은 이름)로 표시되고, 날짜를 눌렀을 때 열리는 업무 등록 팝업 위에도 배지가 붙습니다. 2025~2050년 한국 공휴일은 기본으로 들어 있습니다. 여기서 추가한 쉬는 날은 설정과 함께 JSON 백업·복원과 구글 시트 동기화에 그대로 포함됩니다.<span id="customHolDemoNote" class="hidden"><br><b>체험용 데모에서도 추가·삭제를 해 볼 수 있고, 이 기기에만 임시로 저장됩니다.</b></span></p>
+    <p class="hint" id="customHolHint">회사 창립일·팀 휴가·임시공휴일처럼 내가 정한 쉬는 날을 추가하면 캘린더에 공휴일처럼 빨간 날(날짜 숫자 빨강 + 짧은 이름)로 표시되고, 날짜를 눌렀을 때 열리는 일정 등록 팝업 위에도 배지가 붙습니다. 2025~2050년 한국 공휴일은 기본으로 들어 있습니다. 여기서 추가한 쉬는 날은 설정과 함께 JSON 백업·복원과 구글 시트 동기화에 그대로 포함됩니다.<span id="customHolDemoNote" class="hidden"><br><b>체험용 데모에서도 추가·삭제를 해 볼 수 있고, 이 기기에만 임시로 저장됩니다.</b></span></p>
   </div>
 
   <div class="card">
@@ -986,7 +986,7 @@ body.is-demo .demo-hide{display:none !important}
       <input class="inp" id="catNew" type="text" maxlength="20" placeholder="새 분류 이름 (예) 품질·안전" autocomplete="off">
       <button type="button" class="btn btn-primary btn-sm" id="btnCatAdd"><svg class="ic ic-sm"><use href="#i-plus"/></svg>분류 추가</button>
     </div>
-    <p class="hint">분류 이름을 바꾸면 그 분류로 적어 둔 업무도 함께 바뀝니다. 업무가 있는 분류를 지우면 그 업무들은 ‘기타’(없으면 다른 분류)로 옮겨집니다.</p>
+    <p class="hint">분류 이름을 바꾸면 그 분류로 적어 둔 일정도 함께 바뀝니다. 일정이 있는 분류를 지우면 그 일정들은 ‘기타’(없으면 다른 분류)로 옮겨집니다.</p>
   </div>
 
   <div class="card">
@@ -995,7 +995,7 @@ body.is-demo .demo-hide{display:none !important}
     <div class="btn-row" style="margin-top:10px">
       <button type="button" class="btn btn-primary btn-sm" id="btnDueShortcutAdd"><svg class="ic ic-sm"><use href="#i-plus"/></svg>단축 버튼 추가</button>
     </div>
-    <p class="hint">새 업무 팝업(캘린더 날짜 클릭 · [새 업무])의 마감일 버튼 줄에 보이는 버튼입니다. 며칠 뒤(0=오늘, 1=내일), 요일(이번 주·다음 주), 이번 달 말, 마감 없음 중에서 고를 수 있습니다.</p>
+    <p class="hint">새 일정 팝업(캘린더 날짜 클릭 · [새 일정])의 마감일 버튼 줄에 보이는 버튼입니다. 며칠 뒤(0=오늘, 1=내일), 요일(이번 주·다음 주), 이번 달 말, 마감 없음 중에서 고를 수 있습니다.</p>
   </div>
 
   <div class="card">
@@ -1004,16 +1004,16 @@ body.is-demo .demo-hide{display:none !important}
     <div class="btn-row" style="margin-top:10px">
       <button type="button" class="btn btn-primary btn-sm" id="btnWorkerOpenMgr"><svg class="ic ic-sm"><use href="#i-plus"/></svg>작업자 추가</button>
     </div>
-    <p class="hint">작업자 이름을 바꾸면 그 작업자가 맡은 업무도 함께 바뀝니다. 업무가 있는 작업자를 지우면 그 업무들은 ‘미지정’으로 바뀝니다.</p>
+    <p class="hint">작업자 이름을 바꾸면 그 작업자가 맡은 일정도 함께 바뀝니다. 일정이 있는 작업자를 지우면 그 일정들은 ‘미지정’으로 바뀝니다.</p>
   </div>
 
   <div class="card">
-    <h2><svg class="ic"><use href="#i-cal"/></svg>연차 직원 관리<small>🌴 연차 탭 전용 · 업무 작업자와 따로</small></h2>
+    <h2><svg class="ic"><use href="#i-cal"/></svg>연차 직원 관리<small>🌴 연차 탭 전용 · 일정 작업자와 따로</small></h2>
     <div id="leavePeopleList"></div>
     <div class="btn-row" style="margin-top:10px">
       <button type="button" class="btn btn-primary btn-sm" id="btnLeavePeopleAddSet"><svg class="ic ic-sm"><use href="#i-plus"/></svg>연차 직원 추가</button>
     </div>
-    <p class="hint">🌴 연차 탭의 ‘직원 선택’ 버튼에 이 순서대로 보이는 명단입니다. 위의 업무 작업자 목록과 따로 관리되고, 구글 시트 동기화로 폰·PC에 똑같이 공유됩니다.</p>
+    <p class="hint">🌴 연차 탭의 ‘직원 선택’ 버튼에 이 순서대로 보이는 명단입니다. 위의 일정 작업자 목록과 따로 관리되고, 구글 시트 동기화로 폰·PC에 똑같이 공유됩니다.</p>
   </div>
 
   <div class="card">
@@ -1028,9 +1028,9 @@ body.is-demo .demo-hide{display:none !important}
       <button type="button" class="btn btn-sm btn-primary" id="btnSyncPush"><svg class="ic ic-sm"><use href="#i-dl"/></svg>시트로 저장</button>
       <button type="button" class="btn btn-sm btn-navy" id="btnSyncPull"><svg class="ic ic-sm"><use href="#i-sync"/></svg>시트에서 불러오기</button>
     </div>
-    <label class="check-row"><input type="checkbox" id="syncAuto" checked> 업무를 고치면 구글 시트로 자동 저장</label>
+    <label class="check-row"><input type="checkbox" id="syncAuto" checked> 일정을 고치면 구글 시트로 자동 저장</label>
     <div class="sync-status" id="syncStatus">—</div>
-    <p class="hint" id="syncDemoNote">같은 주소를 폰과 PC에 넣어 두면 어느 기기에서 고쳐도 같은 업무 목록을 쓸 수 있습니다. 시트 연결 방법은 함께 받은 <b>my_schedule_Code.gs</b> 맨 위 안내를 보세요.</p>
+    <p class="hint" id="syncDemoNote">같은 주소를 폰과 PC에 넣어 두면 어느 기기에서 고쳐도 같은 일정 목록을 쓸 수 있습니다. 시트 연결 방법은 함께 받은 <b>my_schedule_Code.gs</b> 맨 위 안내를 보세요.</p>
   </div>
 
   <div class="card">
@@ -1039,17 +1039,17 @@ body.is-demo .demo-hide{display:none !important}
       <button type="button" class="btn" id="btnSample"><svg class="ic"><use href="#i-doc"/></svg>예시 데이터 넣기</button>
       <button type="button" class="btn btn-danger" id="btnWipe"><svg class="ic"><use href="#i-trash"/></svg>전체 비우기</button>
     </div>
-    <p class="hint">예시 데이터는 오늘 날짜를 기준으로 완료·진행중·지연·차주 계획이 골고루 들어간 업무 10건입니다. ‘전체 비우기’ 뒤에도 바로 뜨는 <b>되돌리기</b> 버튼으로 되살릴 수 있습니다.</p>
+    <p class="hint">예시 데이터는 오늘 날짜를 기준으로 완료·진행중·지연·차주 계획이 골고루 들어간 일정 10건입니다. ‘전체 비우기’ 뒤에도 바로 뜨는 <b>되돌리기</b> 버튼으로 되살릴 수 있습니다.</p>
   </div>
 
   <div class="card" id="backupCard">
-    <h2><svg class="ic"><use href="#i-save"/></svg>내 업무 백업 파일 (JSON)<small>내보내기 · 복원</small></h2>
+    <h2><svg class="ic"><use href="#i-save"/></svg>내 일정 백업 파일 (JSON)<small>내보내기 · 복원</small></h2>
     <div class="btn-row">
       <button type="button" class="btn btn-primary" id="btnBackupSave"><svg class="ic"><use href="#i-dl"/></svg>백업 파일 저장(.json)</button>
       <button type="button" class="btn btn-navy" id="btnBackupLoad"><svg class="ic"><use href="#i-undo"/></svg>백업 파일 불러오기(복원)</button>
       <input type="file" id="backupFile" accept=".json,application/json" class="hidden" aria-label="백업 파일 선택">
     </div>
-    <p class="hint">지금 업무와 설정(분류·마감일 단축 버튼·작업자·템플릿)을 .json 파일 하나로 저장합니다. 다른 기기·다른 브라우저에서 그대로 복원할 수 있고, 복원 전에는 확인 팝업이, 복원 직후에는 <b>되돌리기</b>가 뜹니다.</p>
+    <p class="hint">지금 일정과 설정(분류·마감일 단축 버튼·작업자·템플릿)을 .json 파일 하나로 저장합니다. 다른 기기·다른 브라우저에서 그대로 복원할 수 있고, 복원 전에는 확인 팝업이, 복원 직후에는 <b>되돌리기</b>가 뜹니다.</p>
   </div>
 
 </section>
@@ -1070,38 +1070,38 @@ body.is-demo .demo-hide{display:none !important}
   </div>
 </div>
 
-<!-- 업무 등록·수정 팝업 (캘린더 날짜 클릭 · 새 업무) -->
+<!-- 일정 등록·수정 팝업 (캘린더 날짜 클릭 · 새 일정) -->
 <div class="task-modal-ov hidden" id="taskModalOv" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
   <div class="task-modal" id="taskModalPanel" role="document">
     <div class="tm-head">
       <div class="tm-head-main">
-        <h3 class="tm-title" id="taskModalTitle">업무 등록</h3>
+        <h3 class="tm-title" id="taskModalTitle">일정 등록</h3>
         <div class="tm-date-row">
           <span class="tm-date" id="taskModalDate">—</span>
           <span class="tm-hol hidden" id="taskModalHol"></span>
         </div>
       </div>
-      <button type="button" class="icon-btn tm-close" id="btnTaskModalClose" aria-label="업무 등록 팝업 닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+      <button type="button" class="icon-btn tm-close" id="btnTaskModalClose" aria-label="일정 등록 팝업 닫기"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="tm-day-sum" id="taskDaySum">
       <div class="tm-day-info">
-        <span class="tm-day-sum-tx" id="taskDaySumTx">이 날 업무 0건</span>
+        <span class="tm-day-sum-tx" id="taskDaySumTx">이 날 일정 0건</span>
         <span class="tm-day-titles" id="taskDayTitles"></span>
       </div>
       <button type="button" class="btn btn-sm" id="btnTaskGoToday"><svg class="ic ic-sm"><use href="#i-list"/></svg><span id="btnTaskGoTodayTx">할 일 탭에서 보기</span></button>
     </div>
     <div class="tm-tabs" id="tmTypeTabs" role="tablist" aria-label="빠른 등록 탭">
-      <button type="button" class="tm-tab on" role="tab" id="tmTabTask" data-tm-type="task" aria-selected="true" aria-controls="formCard">📋 업무</button>
+      <button type="button" class="tm-tab on" role="tab" id="tmTabTask" data-tm-type="task" aria-selected="true" aria-controls="formCard">📋 일정</button>
       <button type="button" class="tm-tab" role="tab" id="tmTabIn" data-tm-type="in" aria-selected="false" aria-controls="inCard">📦 입고</button>
       <button type="button" class="tm-tab" role="tab" id="tmTabLeave" data-tm-type="leave" aria-selected="false" aria-controls="leaveCard">🌴 연차</button>
     </div>
     <div class="tm-body" id="taskModalBody">
         <div class="card" id="formCard">
-          <h2><svg class="ic"><use href="#i-pencil"/></svg><span id="formTitle">업무 빠르게 적기</span><small>버튼으로 고르고 등록</small></h2>
+          <h2><svg class="ic"><use href="#i-pencil"/></svg><span id="formTitle">일정 빠르게 적기</span><small>버튼으로 고르고 등록</small></h2>
           <div class="tpl-row" id="tplRow">
             <span class="lbl">템플릿</span>
             <div class="chips-row">
-              <div class="chips" id="tplChips" role="group" aria-label="업무 템플릿"></div>
+              <div class="chips" id="tplChips" role="group" aria-label="일정 템플릿"></div>
               <button type="button" class="chip sm add-chip" id="btnTplSave"><svg class="ic"><use href="#i-plus"/></svg>템플릿 저장</button>
               <button type="button" class="chip sm ghost" id="btnTplManage"><svg class="ic"><use href="#i-edit"/></svg>관리</button>
             </div>
@@ -1110,7 +1110,7 @@ body.is-demo .demo-hide{display:none !important}
           <div class="due-default-note hidden" id="dueDefaultNote"><svg class="ic"><use href="#i-cal"/></svg><span>마감일이 <b id="dueDefaultNoteDate"></b>로 기본 입력됩니다. 아래 마감일 단축 버튼(오늘·내일 등)도 이 날짜를 기준으로 계산됩니다.</span></div>
 
           <div class="fld">
-            <label for="fTitle">업무명</label>
+            <label for="fTitle">일정명</label>
             <input class="inp" id="fTitle" type="text" maxlength="120" placeholder="예) 12월 수불일지 마감" autocomplete="off">
           </div>
 
@@ -1209,7 +1209,7 @@ body.is-demo .demo-hide{display:none !important}
               </select>
               <button type="button" class="btn btn-sm" id="btnIcsNow">📅 폰 캘린더(.ics) 내려받기</button>
             </div>
-            <p class="hint ics-hint">체크하고 저장하면 업무가 앱에 저장됨과 동시에 <b>.ics</b> 파일이 내려받아집니다(체크하지 않으면 앱에만 저장). 시간을 넣은 일정은 그 시간(<b>DTSTART</b>, 1시간 길이)으로 만들어지고 알림 시각은 <b>정시 · 10분 전 · 30분 전 · 1시간 전</b> 또는 지정 시각 중에 고릅니다. 시간이 없으면 종일 일정으로 오전 9:00 기준입니다. 내려받은 파일을 누르면 폰 기본 캘린더(구글·삼성·애플)에 일정이 추가됩니다. 이미 등록한 일정도 <b>[폰 캘린더(.ics) 내려받기]</b>로 언제든 다시 받을 수 있고, 마감일이 없으면 .ics 파일을 만들 수 없습니다.</p>
+            <p class="hint ics-hint">체크하고 저장하면 일정이 앱에 저장됨과 동시에 <b>.ics</b> 파일이 내려받아집니다(체크하지 않으면 앱에만 저장). 시간을 넣은 일정은 그 시간(<b>DTSTART</b>, 1시간 길이)으로 만들어지고 알림 시각은 <b>정시 · 10분 전 · 30분 전 · 1시간 전</b> 또는 지정 시각 중에 고릅니다. 시간이 없으면 종일 일정으로 오전 9:00 기준입니다. 내려받은 파일을 누르면 폰 기본 캘린더(구글·삼성·애플)에 일정이 추가됩니다. 이미 등록한 일정도 <b>[폰 캘린더(.ics) 내려받기]</b>로 언제든 다시 받을 수 있고, 마감일이 없으면 .ics 파일을 만들 수 없습니다.</p>
           </div>
 
           <div class="form-acts">
@@ -1285,7 +1285,7 @@ body.is-demo .demo-hide{display:none !important}
               <button type="button" class="chip sm ghost" id="btnLeavePeopleManage"><svg class="ic"><use href="#i-edit"/></svg>관리</button>
             </div>
             <input class="inp" id="leavePerson" type="text" maxlength="30" placeholder="예) 홍길동 (목록에 없으면 직접 입력)" autocomplete="off" style="margin-top:6px">
-            <p class="hint leave-people-hint">직원 버튼을 누르면 이름이 들어갑니다. 이 명단은 연차 전용(업무 작업자와 따로)으로 구글 시트에 함께 저장되어 폰·PC가 같이 쓰고, 없는 이름을 직접 적어 등록하면 연차 직원 목록에만 자동으로 추가됩니다.</p>
+            <p class="hint leave-people-hint">직원 버튼을 누르면 이름이 들어갑니다. 이 명단은 연차 전용(일정 작업자와 따로)으로 구글 시트에 함께 저장되어 폰·PC가 같이 쓰고, 없는 이름을 직접 적어 등록하면 연차 직원 목록에만 자동으로 추가됩니다.</p>
           </div>
           <div class="fld">
             <label for="leaveMemo">메모 <small style="font-weight:700;color:var(--muted)">(선택)</small></label>
@@ -1311,7 +1311,7 @@ body.is-demo .demo-hide{display:none !important}
 <script>
 'use strict';
 /* =====================================================================
-   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.6.2 · 5탭 · 캘린더 첫 화면 · 2026-12-22 · © 2026 갈민기)
+   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.6.3 · 5탭 · 캘린더 첫 화면 · 2026-12-22 · © 2026 갈민기)
    - 단일 HTML 파일 · 외부 라이브러리 없음 · 인터넷 없이 동작
    - v1.1: 월간 캘린더 탭 추가 · 날짜를 누르면 오늘 업무 탭이 그 날짜로 열림
    - v1.2(5탭 검색표): ‘전체 목록’ 탭을 ‘검색·엑셀’로 이름을 바꾸고 컴팩트 표(상태·분류·업무명·
@@ -1329,6 +1329,8 @@ body.is-demo .demo-hide{display:none !important}
            · 현황·설정에 ‘연차 직원 관리’ 카드 추가 · 작업자·연차 직원 모두 여러 명을 쉼표·줄바꿈으로 한 번에 등록 가능
            · 업무 작업자 상한 30명 → 100명, 연차 직원 상한 200명
            · 업무 목록(items)이 같아도 workers·leavePeople 명단이 시트와 다르면 시트 내용을 적용(명단 이전이 기기에도 반영)
+   - v1.6.3: 화면 표시 문구의 ‘업무’를 ‘일정’으로 통일(📋 일정 탭 · 일정 등록/수정 · 일정명 · 새 일정 · 이 날 일정 N건 등)
+           · 개인적인 일정도 자연스럽게 적을 수 있도록 화면 문구만 변경 — 저장 키·시트 구조·작업자/연차 명단·동기화 로직 무변경
    - v1.5: 앱 이름 ‘초간단 업무일지’ → ‘스케줄 관리’ · 3D 스카이블루 캘린더 아이콘(헤더 38×38 · 파비콘 · PWA · A4 보고서 머리글)
            · 앱 열 때 오늘 마감(D-DAY)·지연 알림 배너(설정 settings.showStartupAlert, 배너 [오늘 닫기]는 그날만)
            · 업무 등록·수정 팝업에서 폰 캘린더(.ics, VALARM 포함) 선택 내려받기(저장과 함께 체크 또는 보조 버튼)
@@ -1337,7 +1339,7 @@ body.is-demo .demo-hide{display:none !important}
    ===================================================================== */
 var IS_DEMO = false; /* 개인용 빌드 — 데모(체험) 제한 없음 */
 
-var APP_VERSION = '1.6.2';
+var APP_VERSION = '1.6.3';
 var STORE_KEY   = IS_DEMO ? 'wl_demo_state_v1' : 'wl_state_v1';
 var DRAFT_KEY   = IS_DEMO ? 'wl_demo_draft_v1' : 'wl_draft_v1';
 var TRIAL_KEY   = '_demo_started_at_worklog';
@@ -1353,8 +1355,8 @@ var PRIO   = { urgent: { label: '긴급', order: 0 }, normal: { label: '보통',
 var STATUS = { doing: '진행중', done: '완료', hold: '보류' };
 var REPEAT_KO = { none: '안 함', daily: '매일', weekly: '매주', monthly: '매월' };
 var LEAVE_TYPES = ['연차', '오전반차', '오후반차', '휴가'];
-var MAX_WORKERS = 100; /* v1.6.2: 업무 작업자 목록 상한 — 30명 제한 해제 */
-var MAX_LEAVE_PEOPLE = 200; /* v1.6.2: 🌴 연차 전용 직원 목록 상한 (업무 작업자와 별도) */
+var MAX_WORKERS = 100; /* v1.6.2: 일정 작업자 목록 상한 — 30명 제한 해제 */
+var MAX_LEAVE_PEOPLE = 200; /* v1.6.2: 🌴 연차 전용 직원 목록 상한 (일정 작업자와 별도) */
 var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
 /* ------------------------------ 한국 공휴일 (2025~2050) ------------------------------
@@ -1713,7 +1715,7 @@ function normalizeState(raw) {
     if (n && !findById(s.items, n.id)) s.items.push(n);
     else if (n) { n.id = genId(); s.items.push(n); }
   });
-  /* 업무에 적힌 작업자 이름은 작업자 목록에도 자동으로 들어가게 한다 (옛 자료 호환) */
+  /* 일정에 적힌 작업자 이름은 작업자 목록에도 자동으로 들어가게 한다 (옛 자료 호환) */
   s.items.forEach(function (it) {
     if (it.owner && s.settings.workers.indexOf(it.owner) < 0 && s.settings.workers.length < MAX_WORKERS) s.settings.workers.push(it.owner);
   });
@@ -1744,10 +1746,10 @@ var undoStack = [];
 var toastTimer = null, toastUndoCb = null;
 var draftTimer = null;
 var autoSyncTimer = null, syncBusy = false, syncFailed = '';
-var remoteSheetCount = null;   /* 마지막으로 시트에서 확인한 업무 건수 (null = 아직 모름) */
+var remoteSheetCount = null;   /* 마지막으로 시트에서 확인한 일정 건수 (null = 아직 모름) */
 var emptySyncWarned = false;   /* 빈 목록 자동 저장 차단 안내를 이미 띄웠는지 */
 var demoStartedAt = 0, demoExpired = false;
-/* 캘린더 · 날짜 선택 상태 (selectedDate: 할 일 탭·업무 등록 팝업이 보고 있는 날짜, calView: 달력에 보이는 달) */
+/* 캘린더 · 날짜 선택 상태 (selectedDate: 할 일 탭·일정 등록 팝업이 보고 있는 날짜, calView: 달력에 보이는 달) */
 var selectedDate = '';
 var calView = { y: 0, m: 0 };
 var calViewMode = 'month';   /* 'month' | 'week' — 캘린더 보기 전환 */
@@ -1798,21 +1800,21 @@ function confirmModal(title, msg, okLabel, onOk, okKind) {
 }
 function isModalOpen() { return !$('#modalOv').classList.contains('hidden'); }
 
-/* ------------------------------ 업무 등록·수정 팝업 ------------------------------ */
+/* ------------------------------ 일정 등록·수정 팝업 ------------------------------ */
 function isTaskModalOpen() { return !$('#taskModalOv').classList.contains('hidden'); }
 function taskModalDate() { return parseYmd(selectedDate) ? selectedDate : todayStr(); }
-/* v1.6: 등록 팝업 빠른 탭 — 📋 업무 | 📦 입고 | 🌴 연차 */
+/* v1.6: 등록 팝업 빠른 탭 — 📋 일정 | 📦 입고 | 🌴 연차 */
 var TM_TITLES = {
-  task: { add: '업무 등록', edit: '업무 수정' },
+  task: { add: '일정 등록', edit: '일정 수정' },
   in: { add: '입고 등록', edit: '입고 수정' },
   leave: { add: '연차 등록', edit: '연차 수정' }
 };
 function entryTypeOf(it) { return (it && (it.entryType === 'in' || it.entryType === 'leave')) ? it.entryType : 'task'; }
 function isQuickEntry(it) { return entryTypeOf(it) !== 'task'; }
-function entryTypeKo(it) { var e = entryTypeOf(it); return e === 'in' ? '입고' : (e === 'leave' ? '연차' : '업무'); }
+function entryTypeKo(it) { var e = entryTypeOf(it); return e === 'in' ? '입고' : (e === 'leave' ? '연차' : '일정'); }
 function quickDefaultDue() { return parseYmd(selectedDate) ? selectedDate : todayStr(); }
 /* v1.6.2: 🌴 연차 탭 직원 선택 — 구글 시트로 공유되는 연차 전용 명단(S.settings.leavePeople) 전체를 버튼으로 보여 준다.
-   업무 탭의 작업자 목록(S.settings.workers)과는 완전히 따로 관리된다. */
+   일정 탭의 작업자 목록(S.settings.workers)과는 완전히 따로 관리된다. */
 function leavePeopleNames() {
   return (S && S.settings && Array.isArray(S.settings.leavePeople)) ? S.settings.leavePeople.slice() : [];
 }
@@ -1840,7 +1842,7 @@ function renderLeavePeopleChips() {
   if (mgrBtn) mgrBtn.disabled = !arr.length;
 }
 /* 목록에 없는 이름을 직접 적어 연차를 등록하면 연차 직원 목록(S.settings.leavePeople)에만 자동 추가한다
-   (중복 방지·상한 MAX_LEAVE_PEOPLE) — 업무 작업자 목록에는 절대 넣지 않는다 */
+   (중복 방지·상한 MAX_LEAVE_PEOPLE) — 일정 작업자 목록에는 절대 넣지 않는다 */
 function ensureLeavePerson(name) {
   name = String(name || '').trim().slice(0, 30);
   if (!name || !S || !S.settings || !Array.isArray(S.settings.leavePeople)) return false;
@@ -1871,7 +1873,7 @@ function applyEditUI(it) {
   if (!it) return;
   var et = entryTypeOf(it);
   if (et === 'task') {
-    $('#formTitle').textContent = '업무 수정';
+    $('#formTitle').textContent = '일정 수정';
     $('#btnSaveTx').textContent = '수정 저장';
     $('#btnCancelEdit').classList.remove('hidden');
     showEditBanner(it);
@@ -1916,9 +1918,9 @@ function updateTaskModalHead() {
   var done = arr.filter(function (it) { return it.status === 'done'; }).length;
   var doing = arr.length - done;
   var sum = $('#taskDaySumTx');
-  if (sum) sum.textContent = arr.length ? ('이 날 업무 ' + arr.length + '건 · 진행 ' + doing + ' · 완료 ' + done) : '이 날 등록된 업무가 없습니다';
+  if (sum) sum.textContent = arr.length ? ('이 날 일정 ' + arr.length + '건 · 진행 ' + doing + ' · 완료 ' + done) : '이 날 등록된 일정이 없습니다';
   var ttl = $('#taskDayTitles');
-  if (ttl) ttl.textContent = arr.length ? arr.slice(0, 3).map(function (it) { return it.title; }).join(' · ') + (arr.length > 3 ? ' 외 ' + (arr.length - 3) + '건' : '') : '아래에서 새 업무·입고·연차를 적어 바로 등록할 수 있습니다.';
+  if (ttl) ttl.textContent = arr.length ? arr.slice(0, 3).map(function (it) { return it.title; }).join(' · ') + (arr.length > 3 ? ' 외 ' + (arr.length - 3) + '건' : '') : '아래에서 새 일정·입고·연차를 적어 바로 등록할 수 있습니다.';
 }
 function showTaskModal() {
   setFormType(form.type);
@@ -2002,7 +2004,7 @@ function updateStartupAlert() {
   if (!on) return;
   $('#startupAlertTitle').textContent = '🔔 오늘 마감 ' + c.today + '건 · 지연 ' + c.over + '건이 있어요';
   var sub = $('#startupAlertSub');
-  if (sub) sub.textContent = c.over > 0 ? '마감이 지난 업무부터 처리해 보세요. 배너의 [오늘 닫기]를 누르면 오늘은 다시 뜨지 않아요.' : '오늘 마감인 업무가 있어요. 잊지 않게 처리해 보세요. [오늘 닫기]를 누르면 오늘은 다시 뜨지 않아요.';
+  if (sub) sub.textContent = c.over > 0 ? '마감이 지난 일정부터 처리해 보세요. 배너의 [오늘 닫기]를 누르면 오늘은 다시 뜨지 않아요.' : '오늘 마감인 일정이 있어요. 잊지 않게 처리해 보세요. [오늘 닫기]를 누르면 오늘은 다시 뜨지 않아요.';
 }
 function closeStartupAlert() {
   try { localStorage.setItem(ALERT_CLOSED_KEY, todayStr()); } catch (e) {}
@@ -2137,13 +2139,13 @@ function buildIcs(item, whenKey) {
     'DTSTAMP:' + icsUtcStamp(new Date()),
     dtStart,
     dtEnd,
-    'SUMMARY:' + icsEsc(item.title || '업무'),
+    'SUMMARY:' + icsEsc(item.title || '일정'),
     'DESCRIPTION:' + icsEsc(desc.join('\n')),
     'STATUS:CONFIRMED',
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     'TRIGGER;VALUE=DATE-TIME:' + icsAlarmUtc(item.due, whenKey, tm),
-    'DESCRIPTION:' + icsEsc((item.title || '업무') + ' ' + (tm ? '일정' : '마감') + ' 알림'),
+    'DESCRIPTION:' + icsEsc((item.title || '일정') + ' ' + (tm ? '일정' : '마감') + ' 알림'),
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR'
@@ -2165,7 +2167,7 @@ function downloadIcsFromModal() {
   var title = ($('#fTitle').value || '').trim() || (it ? it.title : '');
   var due = ($('#fDue').value || '').trim();
   if (!parseYmd(due)) { toast('마감일이 없어 폰 캘린더(.ics) 파일을 만들 수 없습니다 · 마감일을 먼저 골라 주세요', { error: true }); $('#fDue').focus(); return; }
-  if (!title) { toast('업무명을 먼저 적어 주세요', { error: true }); $('#fTitle').focus(); return; }
+  if (!title) { toast('일정명을 먼저 적어 주세요', { error: true }); $('#fTitle').focus(); return; }
   var owner = ($('#fOwner').value || '').trim();
   var memo = ($('#fMemo').value || '').trim();
   var time = normTime($('#fTime') ? $('#fTime').value : '');
@@ -2232,7 +2234,7 @@ function demoNotice(msg) {
 function demoGateNew() {
   if (!IS_DEMO) return true;
   if (demoNewLeft() > 0) return true;
-  demoNotice('체험용 데모에서는 새 업무를 ' + DEMO_NEW_LIMIT + '건까지만 등록할 수 있습니다.\n정식 구매 버전에서는 업무 수 제한 없이 계속 사용할 수 있습니다.\n(예시 데이터는 체험 횟수에 넣지 않습니다)');
+  demoNotice('체험용 데모에서는 새 일정을 ' + DEMO_NEW_LIMIT + '건까지만 등록할 수 있습니다.\n정식 구매 버전에서는 일정 수 제한 없이 계속 사용할 수 있습니다.\n(예시 데이터는 체험 횟수에 넣지 않습니다)');
   return false;
 }
 function demoBlockDownload() {
@@ -2254,7 +2256,7 @@ function tickDemo() {
   }
   var h = Math.floor(left / 3600000), m = Math.floor((left % 3600000) / 60000);
   var leftN = demoNewLeft();
-  $('#demoTrialTxt').textContent = '체험 남은 시간 ' + h + '시간 ' + m + '분 · 새 업무 ' + leftN + '건 남음 (최대 ' + DEMO_NEW_LIMIT + '건)';
+  $('#demoTrialTxt').textContent = '체험 남은 시간 ' + h + '시간 ' + m + '분 · 새 일정 ' + leftN + '건 남음 (최대 ' + DEMO_NEW_LIMIT + '건)';
 }
 function initDemo() {
   if (!IS_DEMO) return;
@@ -2401,7 +2403,7 @@ function cmpDone(a, b) {
 }
 
 /* ------------------------------ 날짜 달력 도우미 ------------------------------ */
-/* 업무가 속한 날짜: 마감일이 있으면 마감일, 없으면 적어 둔(작성) 날짜 */
+/* 일정이 속한 날짜: 마감일이 있으면 마감일, 없으면 적어 둔(작성) 날짜 */
 function dateOfItem(it) {
   if (it.due && parseYmd(it.due)) return it.due;
   var cr = it.created ? String(it.created).slice(0, 10) : '';
@@ -2422,7 +2424,7 @@ function fmtDateLabel(ds) {
   var d = parseYmd(ds); if (!d) return '';
   return ds + ' (' + WD_KO[d.getDay()] + ')';
 }
-/* 할 일 탭·업무 등록 팝업이 다른 날짜를 보고 있을 때 새 업무의 기본 마감일 (오늘이면 기존처럼 빈칸) */
+/* 할 일 탭·일정 등록 팝업이 다른 날짜를 보고 있을 때 새 일정의 기본 마감일 (오늘이면 기존처럼 빈칸) */
 function dateDefaultDue(ds) { return (ds && ds !== todayStr()) ? ds : ''; }
 function calChipClass(it) {
   if (it.status === 'done') return 'is-done';
@@ -2434,7 +2436,7 @@ function updateTodayHeader() {
   var t = todayStr();
   var isToday = (selectedDate === t);
   var lb = $('#todayDateLabel');
-  if (lb) lb.textContent = fmtDateLabel(selectedDate) + ' 업무';
+  if (lb) lb.textContent = fmtDateLabel(selectedDate) + ' 일정';
   var bar = $('#todayDateBar'); if (bar) bar.classList.toggle('is-other', !isToday);
   var tag = $('#todayDateTag'); if (tag) tag.textContent = isToday ? '오늘' : '날짜 선택';
   var back = $('#btnBackToday'); if (back) back.classList.toggle('hidden', isToday);
@@ -2444,7 +2446,7 @@ function updateTodayHeader() {
     var nd = $('#dueDefaultNoteDate'); if (nd) nd.textContent = fmtDateLabel(selectedDate);
   }
 }
-/* 날짜 선택: 할 일 탭·업무 등록 팝업과 달력의 선택 줄을 함께 바꾸고, 새 업무 기본 마감일을 맞춘다 */
+/* 날짜 선택: 할 일 탭·일정 등록 팝업과 달력의 선택 줄을 함께 바꾸고, 새 일정 기본 마감일을 맞춘다 */
 function setSelectedDate(ds) {
   if (!parseYmd(ds)) return;
   var prev = selectedDate;
@@ -2484,7 +2486,7 @@ function calChipHtml(it) {
   return '<span class="cal-chip ' + calChipClass(it) + '"><span class="cal-dot"></span><span class="cal-ct">' + (it.time ? '<b class="cal-tm">' + esc(it.time) + '</b> ' : '') + esc(it.title) + '</span></span>';
 }
 function calCellAria(ds, wd, list, mark, isCustom, t) {
-  return ds + ' (' + WD_KO[wd] + ') 업무 ' + list.length + '건' + (mark ? (isCustom ? ', 쉬는 날 ' : ', 공휴일 ') + mark.name : '') + (ds === t ? ', 오늘' : '') + (ds === selectedDate ? ', 선택됨' : '');
+  return ds + ' (' + WD_KO[wd] + ') 일정 ' + list.length + '건' + (mark ? (isCustom ? ', 쉬는 날 ' : ', 공휴일 ') + mark.name : '') + (ds === t ? ', 오늘' : '') + (ds === selectedDate ? ', 선택됨' : '');
 }
 function fmtWeekRange(ws, we) {
   if (window.innerWidth <= 640) {
@@ -2566,7 +2568,7 @@ function renderCalendar() {
     for (var k = 0; k < tail; k++) html += '<div class="cal-cell is-blank" aria-hidden="true"></div>';
     box.setAttribute('aria-label', '월간 날짜');
     var sum = $('#calSum');
-    if (sum) sum.textContent = '이 달 업무 ' + total + '건 · 진행 ' + doingN + ' · 지연 ' + overN + ' · 완료 ' + doneN + (inN ? ' · 📦 입고 ' + inN : '') + (leaveN ? ' · 🌴 연차 ' + leaveN : '') + (ownerF !== 'all' ? ' · 작업자: ' + calOwnerLabel(ownerF) + ' 기준' : '');
+    if (sum) sum.textContent = '이 달 일정 ' + total + '건 · 진행 ' + doingN + ' · 지연 ' + overN + ' · 완료 ' + doneN + (inN ? ' · 📦 입고 ' + inN : '') + (leaveN ? ' · 🌴 연차 ' + leaveN : '') + (ownerF !== 'all' ? ' · 작업자: ' + calOwnerLabel(ownerF) + ' 기준' : '');
   } else {
     if (noteEl) { noteEl.classList.add('hidden'); noteEl.textContent = ''; }
     var base = parseYmd(selectedDate) ? parseYmd(selectedDate) : todayD();
@@ -2593,7 +2595,7 @@ function renderCalendar() {
       var markW = dayMark(dsW); var holW = markW ? markW.name : ''; var isCusW = !!markW && markW.kind === 'custom';
       var clsW = 'cal-cell is-wk' + (wdW === 0 ? ' is-sun' : (wdW === 6 ? ' is-sat' : '')) + (markW ? (isCusW ? ' is-custom' : ' is-hol') : '') + (dsW === t ? ' is-today' : '') + (dsW === selectedDate ? ' is-sel' : '');
       var ariaW = calCellAria(dsW, wdW, listW, markW, isCusW, t);
-      var chipsW = listW.length ? listW.map(calChipHtml).join('') : '<span class="cal-wk-empty">업무 없음</span>';
+      var chipsW = listW.length ? listW.map(calChipHtml).join('') : '<span class="cal-wk-empty">일정 없음</span>';
       html += '<button type="button" class="' + clsW + '" data-cal-date="' + dsW + '" aria-label="' + esc(ariaW) + '"' + (markW ? ' title="' + (isCusW ? '쉬는 날' : '공휴일') + ' · ' + esc(holW) + '"' : '') + '>' +
         '<span class="cal-dtop"><span class="cal-dnum">' + dd.getDate() + '</span><span class="cal-wk-wd">' + WD_KO[wdW] + '요일</span>' + (markW ? '<span class="cal-hol">' + esc(holW) + '</span>' : '') + '</span>' +
         '<span class="cal-chips">' + chipsW + '</span>' +
@@ -2601,15 +2603,15 @@ function renderCalendar() {
     }
     box.setAttribute('aria-label', '주간 날짜');
     var sumW = $('#calSum');
-    if (sumW) sumW.textContent = '이 주 업무 ' + total + '건 · 진행 ' + doingN + ' · 지연 ' + overN + ' · 완료 ' + doneN + (inN ? ' · 📦 입고 ' + inN : '') + (leaveN ? ' · 🌴 연차 ' + leaveN : '') + (ownerF !== 'all' ? ' · 작업자: ' + calOwnerLabel(ownerF) + ' 기준' : '') + ' · 일~토';
+    if (sumW) sumW.textContent = '이 주 일정 ' + total + '건 · 진행 ' + doingN + ' · 지연 ' + overN + ' · 완료 ' + doneN + (inN ? ' · 📦 입고 ' + inN : '') + (leaveN ? ' · 🌴 연차 ' + leaveN : '') + (ownerF !== 'all' ? ' · 작업자: ' + calOwnerLabel(ownerF) + ' 기준' : '') + ' · 일~토';
   }
-  /* 지연 업무 바로가기 배지 (캘린더 작업자 필터 기준) */
+  /* 지연 일정 바로가기 배지 (캘린더 작업자 필터 기준) */
   var overItems = S.items.filter(function (it) { return isOverdue(it) && ownerMatches(it, ownerF); });
   var ob = $('#calOverdueBtn'), otx = $('#calOverdueTx');
   if (ob && otx) {
     otx.textContent = '지연 ' + overItems.length + '건';
     ob.classList.toggle('hidden', overItems.length === 0);
-    ob.setAttribute('aria-label', '지연 업무 ' + overItems.length + '건을 검색·엑셀 탭에서 보기');
+    ob.setAttribute('aria-label', '지연 일정 ' + overItems.length + '건을 검색·엑셀 탭에서 보기');
   }
   box.innerHTML = html;
 }
@@ -2654,19 +2656,19 @@ function renderToday() {
     $('#todayListTitle').textContent = '지금 챙길 일';
     $('#todayDoneTitle').textContent = '오늘 완료';
     $('#todayActiveCount').textContent = active.length + '건';
-    $('#todayList').innerHTML = active.length ? active.map(itemHtml).join('') : emptyHtml('챙길 업무가 없습니다.\n위의 [+ 새 업무] 버튼이나 캘린더 날짜를 눌러 새 업무를 적어 보세요.');
+    $('#todayList').innerHTML = active.length ? active.map(itemHtml).join('') : emptyHtml('챙길 일정이 없습니다.\n위의 [+ 새 일정] 버튼이나 캘린더 날짜를 눌러 새 일정을 적어 보세요.');
     $('#todayDoneWrap').classList.toggle('hidden', !doneToday.length);
     $('#todayDoneCount').textContent = doneToday.length + '건';
     $('#todayDoneList').innerHTML = doneToday.map(itemHtml).join('');
   } else {
-    /* 다른 날짜를 보고 있을 때: 그 날짜 업무만 (마감일 = 그 날짜, 마감일 없으면 작성일) */
+    /* 다른 날짜를 보고 있을 때: 그 날짜 일정만 (마감일 = 그 날짜, 마감일 없으면 작성일) */
     var dayItems = itemsOnDate(selectedDate);
     var dayAct = dayItems.filter(function (it) { return it.status !== 'done'; });
     var dayDone = dayItems.filter(function (it) { return it.status === 'done'; }).sort(cmpDone);
-    $('#todayListTitle').textContent = '이 날짜 업무';
+    $('#todayListTitle').textContent = '이 날짜 일정';
     $('#todayDoneTitle').textContent = '이 날짜 완료';
     $('#todayActiveCount').textContent = dayAct.length + '건';
-    $('#todayList').innerHTML = dayAct.length ? dayAct.map(itemHtml).join('') : emptyHtml('이 날짜에 챙길 업무가 없습니다.\n위의 [+ 새 업무] 버튼으로 마감일이 이 날짜로 들어가게 적어 보세요.');
+    $('#todayList').innerHTML = dayAct.length ? dayAct.map(itemHtml).join('') : emptyHtml('이 날짜에 챙길 일정이 없습니다.\n위의 [+ 새 일정] 버튼으로 마감일이 이 날짜로 들어가게 적어 보세요.');
     $('#todayDoneWrap').classList.toggle('hidden', !dayDone.length);
     $('#todayDoneCount').textContent = dayDone.length + '건';
     $('#todayDoneList').innerHTML = dayDone.map(itemHtml).join('');
@@ -2674,13 +2676,13 @@ function renderToday() {
   updateOwnerUI();
 }
 
-/* ------------------------------ 자주 쓰는 업무 템플릿 ------------------------------ */
+/* ------------------------------ 자주 쓰는 일정 템플릿 ------------------------------ */
 function renderTemplates() {
   var box = $('#tplChips'); if (!box) return;
   var arr = (S && S.settings && S.settings.templates) || [];
   box.innerHTML = arr.length ? arr.map(function (tp) {
     return '<button type="button" class="chip sm" data-tpl-use="' + esc(tp.id) + '" title="' + esc(tp.title + (tp.cat ? ' · ' + tp.cat : '')) + '">' + esc(tp.name) + '</button>';
-  }).join('') : '<span class="tpl-empty">자주 쓰는 업무를 저장해 두면 여기에 버튼으로 생겨 1클릭으로 입력칸을 채웁니다.</span>';
+  }).join('') : '<span class="tpl-empty">자주 쓰는 일정을 저장해 두면 여기에 버튼으로 생겨 1클릭으로 입력칸을 채웁니다.</span>';
 }
 function findTemplate(id) {
   var arr = (S.settings.templates || []);
@@ -2708,19 +2710,19 @@ function openTplSaveModal() {
   var curTitle = String($('#fTitle').value || '').trim();
   var curOwner = String($('#fOwner').value || '').trim();
   var defName = curTitle ? curTitle.slice(0, 30) : '';
-  var html = '<p class="hint" style="margin-top:0">지금 입력칸에 적힌 업무명·분류·우선순위·작업자·메모·세부 체크리스트를 저장합니다. (마감일은 저장하지 않습니다)</p>' +
+  var html = '<p class="hint" style="margin-top:0">지금 입력칸에 적힌 일정명·분류·우선순위·작업자·메모·세부 체크리스트를 저장합니다. (마감일은 저장하지 않습니다)</p>' +
     '<div class="fld"><label for="tplNameInp">템플릿 이름</label><input class="inp" id="tplNameInp" type="text" maxlength="30" placeholder="예) 월말 수불일지 마감" value="' + esc(defName) + '" autocomplete="off"></div>' +
-    '<div class="md-preview">' + esc(curTitle || '(업무명 없음)') + (form.cat ? ' · ' + esc(form.cat) : '') + ' · ' + esc(PRIO[form.prio].label) + (curOwner ? ' · ' + esc(curOwner) : '') + (subtaskDraft.length ? ' · 세부 ' + subtaskDraft.length + '개' : '') + '</div>' +
+    '<div class="md-preview">' + esc(curTitle || '(일정명 없음)') + (form.cat ? ' · ' + esc(form.cat) : '') + ' · ' + esc(PRIO[form.prio].label) + (curOwner ? ' · ' + esc(curOwner) : '') + (subtaskDraft.length ? ' · 세부 ' + subtaskDraft.length + '개' : '') + '</div>' +
     '<div class="md-err" id="tplNameErr"></div>';
   showModal({
-    title: '자주 쓰는 업무 템플릿 저장', html: html,
+    title: '자주 쓰는 일정 템플릿 저장', html: html,
     buttons: [
       { label: '취소' },
       { label: '템플릿 저장', kind: 'btn-primary', keepOpen: true, onClick: function () {
         var name = String(($('#tplNameInp') || {}).value || '').trim().slice(0, 30);
         var title = String($('#fTitle').value || '').trim().slice(0, 120);
         var err = $('#tplNameErr');
-        if (!title) { if (err) err.textContent = '업무명이 비어 있습니다. 먼저 업무명을 적어 주세요.'; $('#fTitle').focus(); return; }
+        if (!title) { if (err) err.textContent = '일정명이 비어 있습니다. 먼저 일정명을 적어 주세요.'; $('#fTitle').focus(); return; }
         if (!name) { if (err) err.textContent = '템플릿 이름을 적어 주세요.'; if ($('#tplNameInp')) $('#tplNameInp').focus(); return; }
         if ((S.settings.templates || []).length >= 30) { if (err) err.textContent = '템플릿은 30개까지 저장할 수 있습니다. [관리]에서 쓰지 않는 템플릿을 지워 주세요.'; return; }
         if ((S.settings.templates || []).some(function (x) { return x.name === name; })) { if (err) err.textContent = '같은 이름의 템플릿이 있습니다. 다른 이름을 적어 주세요.'; return; }
@@ -2745,7 +2747,7 @@ function openTplManagerModal() {
       '<button type="button" class="btn btn-sm btn-danger" data-tpl-mg="del" data-i="' + i + '">삭제</button>' +
       '</div>';
   }).join('') + '</div><div class="md-err" id="tplMngErr"></div>'
-   : '<p class="hint" style="margin-top:0">저장된 템플릿이 없습니다. 새 업무 팝업(캘린더 날짜 클릭 · [새 업무])의 입력 폼에서 [템플릿 저장]을 눌러 만들어 보세요.</p>';
+   : '<p class="hint" style="margin-top:0">저장된 템플릿이 없습니다. 새 일정 팝업(캘린더 날짜 클릭 · [새 일정])의 입력 폼에서 [템플릿 저장]을 눌러 만들어 보세요.</p>';
   showModal({ title: '템플릿 관리', html: html, buttons: [{ label: '닫기', kind: 'btn-primary' }] });
 }
 function tplManagerAction(act, i) {
@@ -2945,7 +2947,7 @@ function resetForm(keepDraft) {
   if ($('#fIcsOn')) $('#fIcsOn').checked = false;
   renderIcsWhenOptions(ICS_WHEN_DEFAULT);
   renderSubtaskEditor();
-  $('#formTitle').textContent = '업무 빠르게 적기';
+  $('#formTitle').textContent = '일정 빠르게 적기';
   $('#btnSaveTx').textContent = '등록하기';
   $('#btnCancelEdit').classList.add('hidden');
   showEditBanner(null);
@@ -2978,7 +2980,7 @@ function resetForm(keepDraft) {
 function enterEdit(id) {
   var it = findById(S.items, id);
   if (!it) return;
-  /* 다른 날짜를 보는 중이었는데 그 날짜의 업무가 아니면 오늘로 돌아간다 */
+  /* 다른 날짜를 보는 중이었는데 그 날짜의 일정이 아니면 오늘로 돌아간다 */
   if (selectedDate !== todayStr() && dateOfItem(it) !== selectedDate) { selectedDate = todayStr(); renderToday(); renderCalendar(); }
   form.editingId = it.id;
   var et = entryTypeOf(it);
@@ -3102,7 +3104,7 @@ function restoreDraft() {
 function onSubmitForm() {
   var title = $('#fTitle').value.trim();
   if (!title) {
-    alertModal('업무명을 적어 주세요', '어떤 업무인지 알 수 있게 업무명 칸에 한 줄만 적어 주세요.\n예) 12월 수불일지 마감');
+    alertModal('일정명을 적어 주세요', '어떤 일정인지 알 수 있게 일정명 칸에 한 줄만 적어 주세요.\n예) 12월 수불일지 마감');
     $('#fTitle').focus();
     return;
   }
@@ -3110,7 +3112,7 @@ function onSubmitForm() {
   var due = parseYmd(dueVal) ? dueVal : '';
   var timeVal = normTime($('#fTime') ? $('#fTime').value : '');
   if (timeVal && !due) {
-    alertModal('마감일을 먼저 골라 주세요', '시간은 마감일이 있는 업무에만 넣을 수 있습니다.\n마감일을 고른 뒤 시간을 넣어 주세요.');
+    alertModal('마감일을 먼저 골라 주세요', '시간은 마감일이 있는 일정에만 넣을 수 있습니다.\n마감일을 고른 뒤 시간을 넣어 주세요.');
     $('#fDue').focus();
     return;
   }
@@ -3145,7 +3147,7 @@ function onSubmitForm() {
     hideTaskModal({ skipSave: true });
     var icsEditMsg = '';
     if (icsOn) icsEditMsg = downloadItemIcs(it, icsWhen) ? ' · 폰 캘린더(.ics) 파일을 내려받았습니다' : ' · 마감일이 없어 .ics 알림은 만들지 못했습니다';
-    toast('업무를 수정했습니다' + icsEditMsg, { undo: true });
+    toast('일정을 수정했습니다' + icsEditMsg, { undo: true });
   } else {
     var item = {
       id: genId(), title: title.slice(0, 120), cat: form.cat, prio: form.prio, status: form.status,
@@ -3160,7 +3162,7 @@ function onSubmitForm() {
     hideTaskModal({ skipSave: true });
     var icsNewMsg = '';
     if (icsOn) icsNewMsg = downloadItemIcs(item, icsWhen) ? ' · 폰 캘린더(.ics) 파일을 내려받았습니다' : ' · 마감일이 없어 .ics 알림은 만들지 못했습니다';
-    toast('업무를 등록했습니다 · ‘' + item.title.slice(0, 18) + (item.title.length > 18 ? '…' : '') + '’' + icsNewMsg);
+    toast('일정을 등록했습니다 · ‘' + item.title.slice(0, 18) + (item.title.length > 18 ? '…' : '') + '’' + icsNewMsg);
   }
 }
 
@@ -3267,7 +3269,7 @@ function toggleDone(id) {
     it.doneAt = '';
     it.updated = nowISO();
     saveState(); renderAll();
-    toast('‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 업무를 다시 진행중으로 열었습니다', { undo: true });
+    toast('‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 일정을 다시 진행중으로 열었습니다', { undo: true });
   } else {
     it.status = 'done';
     it.doneAt = todayStr();
@@ -3289,7 +3291,7 @@ function toggleDone(id) {
     }
     if (form.editingId === id) { /* 수정 중이면 상태 칩만 맞춘다 */ form.status = 'done'; updateFormChips(); }
     saveState(); renderAll();
-    if (nextItem) toast('완료로 표시했습니다 · 다음 회차(' + fmtMD(nextItem.due) + ') 업무를 자동으로 만들었습니다', { undo: true });
+    if (nextItem) toast('완료로 표시했습니다 · 다음 회차(' + fmtMD(nextItem.due) + ') 일정을 자동으로 만들었습니다', { undo: true });
     else toast('완료로 표시했습니다 · 완료일 ' + fmtMD(it.doneAt), { undo: true });
   }
 }
@@ -3300,7 +3302,7 @@ function togglePin(id) {
   it.pinned = !it.pinned;
   it.updated = nowISO();
   saveState(); renderAll();
-  toast(it.pinned ? '‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 업무를 맨 위에 고정했습니다' : '‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 업무의 고정을 풀었습니다', { undo: true });
+  toast(it.pinned ? '‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 일정을 맨 위에 고정했습니다' : '‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 일정의 고정을 풀었습니다', { undo: true });
 }
 function toggleSubtask(itemId, subId) {
   var it = findById(S.items, itemId); if (!it) return;
@@ -3321,7 +3323,7 @@ function deleteItem(id) {
   S.items = S.items.filter(function (x) { return x.id !== id; });
   if (form.editingId === id) resetForm();
   saveState(); renderAll();
-  toast('‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 업무를 삭제했습니다', { undo: true });
+  toast('‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 일정을 삭제했습니다', { undo: true });
 }
 
 /* ------------------------------ ③ 검색·엑셀 (표) ------------------------------ */
@@ -3483,7 +3485,7 @@ function renderList() {
   var nSel = pruneListSel(arr);
   $('#listCount').textContent = '전체 ' + S.items.length + '건 중 ' + arr.length + '건 표시';
   $('#listRows').innerHTML = arr.length ? arr.map(listRowHtml).join('')
-    : '<tr class="xrow-empty"><td colspan="7" class="empty">조건에 맞는 업무가 없습니다. 검색어나 거르기 조건을 바꿔 보세요.</td></tr>';
+    : '<tr class="xrow-empty"><td colspan="7" class="empty">조건에 맞는 일정이 없습니다. 검색어나 거르기 조건을 바꿔 보세요.</td></tr>';
   var allCb = $('#listSelAll');
   if (allCb) {
     allCb.checked = arr.length > 0 && nSel === arr.length;
@@ -3499,9 +3501,9 @@ function renderList() {
 function bulkClearSel() { listSel = {}; renderList(); }
 function bulkDoneSelected() {
   var ids = selectedListIds();
-  if (!ids.length) { toast('먼저 표 왼쪽 체크박스로 업무를 선택해 주세요'); return; }
+  if (!ids.length) { toast('먼저 표 왼쪽 체크박스로 일정을 선택해 주세요'); return; }
   var targets = ids.map(function (id) { return findById(S.items, id); }).filter(function (it) { return it && it.status !== 'done'; });
-  if (!targets.length) { toast('선택한 업무는 이미 모두 완료입니다'); return; }
+  if (!targets.length) { toast('선택한 일정은 이미 모두 완료입니다'); return; }
   pushUndo();
   var now = nowISO(), td = todayStr(), made = 0;
   targets.forEach(function (it) {
@@ -3526,8 +3528,8 @@ function bulkDoneSelected() {
 }
 function bulkDeleteSelected() {
   var ids = selectedListIds();
-  if (!ids.length) { toast('먼저 표 왼쪽 체크박스로 업무를 선택해 주세요'); return; }
-  confirmModal('선택한 업무 삭제', '선택한 업무 ' + ids.length + '건을 삭제합니다.\n삭제 직후 뜨는 [되돌리기] 버튼으로 되살릴 수 있습니다.', '선택 삭제', function () {
+  if (!ids.length) { toast('먼저 표 왼쪽 체크박스로 일정을 선택해 주세요'); return; }
+  confirmModal('선택한 일정 삭제', '선택한 일정 ' + ids.length + '건을 삭제합니다.\n삭제 직후 뜨는 [되돌리기] 버튼으로 되살릴 수 있습니다.', '선택 삭제', function () {
     pushUndo();
     var set = {}; ids.forEach(function (id) { set[id] = 1; });
     if (form.editingId && set[form.editingId]) resetForm();
@@ -3567,10 +3569,10 @@ function nextReportRange(rg) {
 }
 function reportSections(r) {
   return [
-    { no: '①', title: '완료 실적', key: 'done', arr: r.done, empty: '기간 안에 완료한 업무가 없습니다.' },
-    { no: '②', title: '진행 중 업무', key: 'doing', arr: r.doing, empty: '진행 중인 업무가 없습니다.' },
-    { no: '③', title: r.planTitle, key: 'plans', arr: r.plans, empty: '다음 기간으로 잡힌 업무가 없습니다.' },
-    { no: '④', title: '지연·이슈', key: 'issues', arr: r.issues, empty: '지연되거나 보류 중인 업무가 없습니다.' }
+    { no: '①', title: '완료 실적', key: 'done', arr: r.done, empty: '기간 안에 완료한 일정이 없습니다.' },
+    { no: '②', title: '진행 중 일정', key: 'doing', arr: r.doing, empty: '진행 중인 일정이 없습니다.' },
+    { no: '③', title: r.planTitle, key: 'plans', arr: r.plans, empty: '다음 기간으로 잡힌 일정이 없습니다.' },
+    { no: '④', title: '지연·이슈', key: 'issues', arr: r.issues, empty: '지연되거나 보류 중인 일정이 없습니다.' }
   ];
 }
 function reportGrouped() { return !!S.settings.teamMode || reportState.owner === '__group'; }
@@ -3617,7 +3619,7 @@ function computeReport() {
   }).sort(cmpDueNoDueLast);
   var days = diffDays(parseYmd(rg.s), parseYmd(rg.e)) + 1;
   var isMonth = /Month/.test(reportState.period) || (reportState.period === 'custom' && days > 20);
-  var title = isMonth ? '월간 업무 보고' : (reportState.period === 'custom' ? '업무 보고' : '주간 업무 보고');
+  var title = isMonth ? '월간 일정 보고' : (reportState.period === 'custom' ? '일정 보고' : '주간 일정 보고');
   var planTitle = isMonth ? '다음 달 계획' : (reportState.period === 'lastWeek' ? '이번 주 계획' : '차주 계획');
   var grouped = !!S.settings.teamMode || ownerF === '__group';
   return {
@@ -3976,7 +3978,7 @@ function exportReportXlsx() {
 function exportListXlsx() {
   if (demoBlockDownload()) return;
   var arr = filteredItems();
-  if (!arr.length) { toast('내려받을 업무가 없습니다'); return; }
+  if (!arr.length) { toast('내려받을 일정이 없습니다'); return; }
   var head = ['번호', '종류', '분류', '업무명', '우선순위', '상태', '담당자', '마감일', '시간', '완료일', 'D-day', '메모', '등록일'];
   var aoa = [];
   aoa.push([{ v: '스케줄 관리 · 전체 업무 목록', s: 2 }]);
@@ -4002,7 +4004,7 @@ function renderDashboard() {
   var ws = startOfWeek(t), we = addDays(ws, 6), ms = startOfMonth(t), me = endOfMonth(t);
   function pstat(a, b) {
     var as = ymd(a), bs = ymd(b);
-    /* v1.6: 입고·연차 빠른 기록은 업무 완료율 계산에서 뺀다 */
+    /* v1.6: 입고·연차 빠른 기록은 일정 완료율 계산에서 뺀다 */
     var inP = S.items.filter(function (it) { return entryTypeOf(it) === 'task' && it.due && it.due >= as && it.due <= bs; });
     var doneN = inP.filter(function (it) { return it.status === 'done'; }).length;
     var doneAny = S.items.filter(function (it) { return entryTypeOf(it) === 'task' && it.status === 'done' && it.doneAt && it.doneAt >= as && it.doneAt <= bs; }).length;
@@ -4011,14 +4013,14 @@ function renderDashboard() {
   var wk = pstat(ws, we), mo = pstat(ms, me);
   $('#dWeekRate').innerHTML = (wk.rate == null ? '—' : wk.rate) + (wk.rate == null ? '' : '<small>%</small>');
   $('#dWeekBar').style.width = (wk.rate == null ? 0 : wk.rate) + '%';
-  $('#dWeekSub').textContent = wk.total ? ('이번 주 마감 ' + wk.total + '건 중 완료 ' + wk.done + '건 · 이번 주에 완료한 업무 ' + wk.doneAny + '건') : '이번 주가 마감인 업무가 없습니다 · 이번 주 완료 ' + wk.doneAny + '건';
+  $('#dWeekSub').textContent = wk.total ? ('이번 주 마감 ' + wk.total + '건 중 완료 ' + wk.done + '건 · 이번 주에 완료한 일정 ' + wk.doneAny + '건') : '이번 주가 마감인 일정이 없습니다 · 이번 주 완료 ' + wk.doneAny + '건';
   $('#dMonthRate').innerHTML = (mo.rate == null ? '—' : mo.rate) + (mo.rate == null ? '' : '<small>%</small>');
   $('#dMonthBar').style.width = (mo.rate == null ? 0 : mo.rate) + '%';
-  $('#dMonthSub').textContent = mo.total ? ('이번 달 마감 ' + mo.total + '건 중 완료 ' + mo.done + '건 · 이번 달에 완료한 업무 ' + mo.doneAny + '건') : '이번 달이 마감인 업무가 없습니다 · 이번 달 완료 ' + mo.doneAny + '건';
+  $('#dMonthSub').textContent = mo.total ? ('이번 달 마감 ' + mo.total + '건 중 완료 ' + mo.done + '건 · 이번 달에 완료한 일정 ' + mo.doneAny + '건') : '이번 달이 마감인 일정이 없습니다 · 이번 달 완료 ' + mo.doneAny + '건';
   var overdue = S.items.filter(isOverdue).length;
   var holding = S.items.filter(function (it) { return it.status === 'hold'; }).length;
   $('#dOverdue').innerHTML = overdue + '<small>건</small>';
-  $('#dOverdueSub').textContent = '마감일이 지난 미완료 업무' + (holding ? ' · 보류 ' + holding + '건' : '');
+  $('#dOverdueSub').textContent = '마감일이 지난 미완료 일정' + (holding ? ' · 보류 ' + holding + '건' : '');
   $('#dTotal').innerHTML = S.items.length + '<small>건</small>';
   var nDoing = S.items.filter(function (it) { return it.status === 'doing'; }).length;
   var nDone = S.items.filter(function (it) { return it.status === 'done'; }).length;
@@ -4128,7 +4130,7 @@ function renderSettings() {
         '<button type="button" class="btn btn-sm" data-worker-act="edit" data-i="' + i + '">수정</button>' +
         '<button type="button" class="btn btn-sm btn-danger" data-worker-act="del" data-i="' + i + '" aria-label="' + esc(w) + ' 작업자 삭제">삭제</button>' +
         '</div>';
-    }).join('') : '<p class="hint" style="margin-top:0">등록된 작업자가 없습니다. 새 업무 팝업의 작업자 줄이나 아래 [작업자 추가]에서 만들어 보세요.</p>';
+    }).join('') : '<p class="hint" style="margin-top:0">등록된 작업자가 없습니다. 새 일정 팝업의 작업자 줄이나 아래 [작업자 추가]에서 만들어 보세요.</p>';
   }
   var lbox = $('#leavePeopleList');
   if (lbox) {
@@ -4208,7 +4210,7 @@ function renderSyncStatus() {
   if (IS_DEMO) { msg = '체험용 데모에서는 구글 시트 연동을 사용할 수 없습니다.'; }
   else if (syncBusy) { msg = '시트와 주고받는 중입니다…'; }
   else if (syncFailed) { cls = 'err'; msg = syncFailed; }
-  else if (!sheetUrl()) { msg = '시트 주소를 넣으면 폰과 PC가 같은 업무 목록을 씁니다. 지금은 이 기기에만 저장합니다.'; }
+  else if (!sheetUrl()) { msg = '시트 주소를 넣으면 폰과 PC가 같은 일정 목록을 씁니다. 지금은 이 기기에만 저장합니다.'; }
   else if (!sheetReady()) { cls = 'err'; msg = '주소 모양이 올바르지 않습니다. …/macros/s/…/exec 로 끝나는 웹앱 주소를 붙여넣어 주세요.'; }
   else if (S.settings.lastSync) { cls = 'ok'; msg = '마지막 동기화: ' + S.settings.lastSync; }
   else { msg = '주소가 저장되었습니다. [연결 테스트]를 눌러 확인해 보세요.'; }
@@ -4222,7 +4224,7 @@ function scheduleAutoSync() {
   clearTimeout(autoSyncTimer);
   autoSyncTimer = setTimeout(function () { pushSheet(true); }, 1500);
 }
-/* 시트에 저장된 업무 건수를 기억한다 (빈 목록 자동 덮어쓰기 차단 판단에 쓴다) */
+/* 시트에 저장된 일정 건수를 기억한다 (빈 목록 자동 덮어쓰기 차단 판단에 쓴다) */
 function noteRemoteCount(res) {
   if (res && typeof res.count === 'number') remoteSheetCount = res.count;
   else if (res && res.data && Array.isArray(res.data.items)) remoteSheetCount = res.data.items.length;
@@ -4232,7 +4234,7 @@ function itemsSignature(items) {
   (items || []).forEach(function (it) { var n = normalizeItem(it, []); if (n) a.push(n); });
   return JSON.stringify(a);
 }
-/* v1.6.2: 업무 목록이 같아도 작업자(workers)·연차 직원(leavePeople) 명단이 다르면 시트 내용을 적용한다
+/* v1.6.2: 일정 목록이 같아도 작업자(workers)·연차 직원(leavePeople) 명단이 다르면 시트 내용을 적용한다
    (시트에서 workers → [갈민기], leavePeople → 연차 직원 20명으로 옮긴 뒤 기기에도 그대로 반영되도록) */
 function remoteSameAsLocal(payload) {
   if (itemsSignature(S.items) !== itemsSignature(payload.items)) return false;
@@ -4249,19 +4251,19 @@ function fetchRemoteAndApply(silent) {
   sheetApi('load', null, 'GET').then(function (res) {
     syncBusy = false;
     if (!res || !res.ok) throw new Error((res && res.error) || '응답 오류');
-    if (!res.data || !Array.isArray(res.data.items)) throw new Error('시트에 저장된 업무 자료가 없습니다. 먼저 [시트로 저장]을 눌러 주세요.');
+    if (!res.data || !Array.isArray(res.data.items)) throw new Error('시트에 저장된 일정 자료가 없습니다. 먼저 [시트로 저장]을 눌러 주세요.');
     noteRemoteCount(res);
     syncFailed = '';
     if (remoteSameAsLocal(res.data)) {
       S.settings.lastSync = res.savedAt || S.settings.lastSync || nowISO();
       writeLocal(); renderSyncStatus();
-      if (!silent) toast('이 기기와 시트의 업무가 같습니다 · 업무 ' + S.items.length + '건');
+      if (!silent) toast('이 기기와 시트의 일정이 같습니다 · 일정 ' + S.items.length + '건');
       return;
     }
     pushUndo();
     applyRemote(res.data, res.savedAt);
     renderSyncStatus();
-    toast('구글 시트에서 업무 ' + S.items.length + '건을 불러왔습니다', { undo: true });
+    toast('구글 시트에서 일정 ' + S.items.length + '건을 불러왔습니다', { undo: true });
   }).catch(function (err) {
     syncBusy = false;
     syncFailed = '시트에서 불러오지 못했습니다: ' + sheetErrMsg(err);
@@ -4299,16 +4301,16 @@ function saveSyncUrl() {
     writeLocal();
     if (count > 0) {
       if (localCount === 0) {
-        /* 빈 새 기기 → 시트에 저장된 업무를 자동으로 불러온다 (덮어쓰기 금지) */
+        /* 빈 새 기기 → 시트에 저장된 일정을 자동으로 불러온다 (덮어쓰기 금지) */
         fetchRemoteAndApply(false);
       } else {
         /* 이 기기에도 데이터가 있으면 어느 쪽을 둘지 묻는다 */
         renderSyncStatus();
         showModal({
-          title: '시트에 저장된 업무가 있습니다',
-          message: '구글 시트에 업무 ' + count + '건이 저장되어 있고, 이 기기에는 업무 ' + localCount + '건이 있습니다.\n어느 쪽을 이 기기에 둘까요? (이 기기를 유지해도 시트의 내용은 바뀌지 않습니다)',
+          title: '시트에 저장된 일정이 있습니다',
+          message: '구글 시트에 일정 ' + count + '건이 저장되어 있고, 이 기기에는 일정 ' + localCount + '건이 있습니다.\n어느 쪽을 이 기기에 둘까요? (이 기기를 유지해도 시트의 내용은 바뀌지 않습니다)',
           buttons: [
-            { label: '이 기기 ' + localCount + '건 유지', onClick: function () { renderSyncStatus(); toast('이 기기의 업무 ' + localCount + '건을 그대로 둡니다 · 시트에 올리려면 [시트로 저장]을 눌러 주세요'); } },
+            { label: '이 기기 ' + localCount + '건 유지', onClick: function () { renderSyncStatus(); toast('이 기기의 일정 ' + localCount + '건을 그대로 둡니다 · 시트에 올리려면 [시트로 저장]을 눌러 주세요'); } },
             { label: '시트 ' + count + '건 불러오기', kind: 'btn-primary', onClick: function () { fetchRemoteAndApply(false); } }
           ]
         });
@@ -4316,10 +4318,10 @@ function saveSyncUrl() {
     } else if (localCount > 0) {
       /* 시트는 비어 있고 이 기기에만 데이터가 있음 → 사용자가 동의할 때만 올린다 */
       renderSyncStatus();
-      confirmModal('시트가 비어 있습니다', '구글 시트에 저장된 업무가 없습니다.\n이 기기에 있는 업무 ' + localCount + '건을 구글 시트에 올릴까요?\n(나중에 [시트로 저장] 버튼을 눌러도 됩니다)', '시트로 저장', function () { pushSheet(false); }, 'btn-primary');
+      confirmModal('시트가 비어 있습니다', '구글 시트에 저장된 일정이 없습니다.\n이 기기에 있는 일정 ' + localCount + '건을 구글 시트에 올릴까요?\n(나중에 [시트로 저장] 버튼을 눌러도 됩니다)', '시트로 저장', function () { pushSheet(false); }, 'btn-primary');
     } else {
       renderSyncStatus();
-      toast('시트 주소를 저장했습니다 · 시트에는 아직 저장된 업무가 없습니다');
+      toast('시트 주소를 저장했습니다 · 시트에는 아직 저장된 일정이 없습니다');
     }
   }).catch(function (err) {
     syncBusy = false;
@@ -4341,12 +4343,12 @@ function pushSheet(silent) {
       /* 자동 저장(silent)으로는 빈 목록을 절대 올리지 않는다 — 시트 건수를 아직 몰라도, 시트에 데이터가 있어도 차단 */
       if (!emptySyncWarned) {
         emptySyncWarned = true;
-        toast('이 기기에 업무가 없어 자동 저장을 건너뛰었습니다 · 시트까지 비우려면 [시트로 저장]을 눌러 주세요');
+        toast('이 기기에 일정이 없어 자동 저장을 건너뛰었습니다 · 시트까지 비우려면 [시트로 저장]을 눌러 주세요');
       }
       return;
     }
     /* 수동 [시트로 저장]이어도 빈 목록이면 한 번 더 확인한다 */
-    confirmModal('빈 목록으로 저장할까요?', '이 기기에 등록된 업무가 없습니다.\n이대로 저장하면 시트의 기존 데이터도 모두 비워집니다. 정말 저장할까요?', '비우고 저장', function () { pushSheetNow(false); }, 'btn-danger');
+    confirmModal('빈 목록으로 저장할까요?', '이 기기에 등록된 일정이 없습니다.\n이대로 저장하면 시트의 기존 데이터도 모두 비워집니다. 정말 저장할까요?', '비우고 저장', function () { pushSheetNow(false); }, 'btn-danger');
     return;
   }
   emptySyncWarned = false;
@@ -4363,7 +4365,7 @@ function pushSheetNow(silent) {
     writeLocal();
     syncFailed = '';
     renderSyncStatus();
-    if (!silent) toast('구글 시트에 저장했습니다 · 업무 ' + S.items.length + '건');
+    if (!silent) toast('구글 시트에 저장했습니다 · 일정 ' + S.items.length + '건');
   }).catch(function (err) {
     syncBusy = false;
     syncFailed = '시트에 저장하지 못했습니다: ' + sheetErrMsg(err);
@@ -4407,7 +4409,7 @@ function pullSheet(silent) {
   if (!sheetReady()) { if (!silent) toast('구글 시트 주소를 먼저 넣고 [주소 저장]을 눌러 주세요.', { error: true }); return; }
   if (syncBusy) { if (!silent) toast('시트와 주고받는 중입니다. 잠시만 기다려 주세요.'); return; }
   if (S.items.length && !silent) {
-    confirmModal('시트에서 불러오기', '이 기기의 업무 ' + S.items.length + '건을 구글 시트에 있는 내용으로 바꿉니다.\n(잘못 불러왔으면 바로 뜨는 되돌리기로 복구할 수 있습니다.)', '불러오기', function () { fetchRemoteAndApply(false); }, 'btn-primary');
+    confirmModal('시트에서 불러오기', '이 기기의 일정 ' + S.items.length + '건을 구글 시트에 있는 내용으로 바꿉니다.\n(잘못 불러왔으면 바로 뜨는 되돌리기로 복구할 수 있습니다.)', '불러오기', function () { fetchRemoteAndApply(false); }, 'btn-primary');
   } else fetchRemoteAndApply(silent);
 }
 function testSheet() {
@@ -4422,7 +4424,7 @@ function testSheet() {
     syncFailed = '';
     if (res.lastSavedAt && !S.settings.lastSync) S.settings.lastSync = res.lastSavedAt;
     writeLocal(); renderSyncStatus();
-    toast('연결 확인 완료 · 시트에 저장된 업무 ' + (res.count || 0) + '건');
+    toast('연결 확인 완료 · 시트에 저장된 일정 ' + (res.count || 0) + '건');
   }).catch(function (err) {
     syncBusy = false;
     syncFailed = '연결 테스트 실패: ' + sheetErrMsg(err);
@@ -4453,7 +4455,7 @@ function startupSheetLoad() {
     pushUndo();
     applyRemote(res.data, res.savedAt);
     renderSyncStatus();
-    toast('구글 시트에서 업무 ' + S.items.length + '건을 불러왔습니다', { undo: true });
+    toast('구글 시트에서 일정 ' + S.items.length + '건을 불러왔습니다', { undo: true });
   }).catch(function (err) {
     syncBusy = false;
     syncFailed = '시트에서 불러오지 못했습니다: ' + sheetErrMsg(err);
@@ -4489,7 +4491,7 @@ function catRename(i) {
   if (chk === 'SAME') { toast('분류 이름이 그대로입니다'); return; }
   if (chk) { alertModal('같은 분류가 이미 있습니다', '‘' + newName + '’ 분류가 이미 있어서 이름을 바꿀 수 없습니다. 다른 이름을 적어 주세요.'); inp.focus(); return; }
   applyCatRename(i, newName);
-  toast('분류 이름을 ‘' + newName + '’(으)로 바꿨습니다 · 업무에도 반영', { undo: true });
+  toast('분류 이름을 ‘' + newName + '’(으)로 바꿨습니다 · 일정에도 반영', { undo: true });
 }
 function catFallback(i) {
   var old = S.settings.cats[i];
@@ -4517,9 +4519,9 @@ function catDelete(i) {
     return;
   }
   var fallback = catFallback(i);
-  confirmModal('분류를 지울까요?', '‘' + old + '’ 분류를 쓰는 업무가 ' + used.length + '건 있습니다.\n그 업무들을 ‘' + fallback + '’(으)로 옮기고 분류를 지웁니다.', '옮기고 지우기', function () {
+  confirmModal('분류를 지울까요?', '‘' + old + '’ 분류를 쓰는 일정이 ' + used.length + '건 있습니다.\n그 일정들을 ‘' + fallback + '’(으)로 옮기고 분류를 지웁니다.', '옮기고 지우기', function () {
     applyCatDelete(i, fallback);
-    toast('‘' + old + '’ 분류를 지우고 업무 ' + used.length + '건을 ‘' + fallback + '’(으)로 옮겼습니다', { undo: true });
+    toast('‘' + old + '’ 분류를 지우고 일정 ' + used.length + '건을 ‘' + fallback + '’(으)로 옮겼습니다', { undo: true });
   }, 'btn-danger');
 }
 function catAdd() {
@@ -4537,7 +4539,7 @@ function catAdd() {
   toast('‘' + name + '’ 분류를 추가했습니다', { undo: true });
 }
 
-/* ---------- 새 업무 팝업에서 바로 쓰는 분류 팝업 ---------- */
+/* ---------- 새 일정 팝업에서 바로 쓰는 분류 팝업 ---------- */
 function openCatAddModal(source) {
   showModal({
     title: '분류 추가',
@@ -4577,7 +4579,7 @@ function openCatManagerModal() {
       '<button type="button" class="btn btn-sm" data-mcat-act="rename" data-i="' + i + '">변경</button>' +
       '<button type="button" class="btn btn-sm btn-danger" data-mcat-act="del" data-i="' + i + '">삭제</button>' +
       '</div>';
-  }).join('') + '</div><div class="md-err" id="mcatMgrErr"></div><p class="hint">이름을 바꾸면 그 분류로 적어 둔 업무도 함께 바뀝니다. 업무가 있는 분류를 지우면 ‘기타’(없으면 다른 분류)로 옮깁니다.</p>';
+  }).join('') + '</div><div class="md-err" id="mcatMgrErr"></div><p class="hint">이름을 바꾸면 그 분류로 적어 둔 일정도 함께 바뀝니다. 일정이 있는 분류를 지우면 ‘기타’(없으면 다른 분류)로 옮깁니다.</p>';
   showModal({
     title: '분류 관리',
     html: html,
@@ -4606,7 +4608,7 @@ function catModalRename(i) {
   if (chk) { if (err) err.textContent = chk; inp.focus(); return; }
   applyCatRename(i, newName);
   hideModal();
-  toast('분류 이름을 ‘' + newName + '’(으)로 바꿨습니다 · 업무에도 반영', { undo: true });
+  toast('분류 이름을 ‘' + newName + '’(으)로 바꿨습니다 · 일정에도 반영', { undo: true });
 }
 function catModalDelete(i) {
   var err = $('#mcatMgrErr');
@@ -4622,10 +4624,10 @@ function catModalDelete(i) {
   var fallback = catFallback(i);
   showModal({
     title: '분류를 지울까요?',
-    message: '‘' + old + '’ 분류를 쓰는 업무가 ' + used.length + '건 있습니다.\n그 업무들을 ‘' + fallback + '’(으)로 옮기고 분류를 지웁니다.',
+    message: '‘' + old + '’ 분류를 쓰는 일정이 ' + used.length + '건 있습니다.\n그 일정들을 ‘' + fallback + '’(으)로 옮기고 분류를 지웁니다.',
     buttons: [
       { label: '취소', onClick: function () { openCatManagerModal(); } },
-      { label: '옮기고 지우기', kind: 'btn-danger', onClick: function () { applyCatDelete(i, fallback); toast('‘' + old + '’ 분류를 지우고 업무 ' + used.length + '건을 ‘' + fallback + '’(으)로 옮겼습니다', { undo: true }); } }
+      { label: '옮기고 지우기', kind: 'btn-danger', onClick: function () { applyCatDelete(i, fallback); toast('‘' + old + '’ 분류를 지우고 일정 ' + used.length + '건을 ‘' + fallback + '’(으)로 옮겼습니다', { undo: true }); } }
     ]
   });
 }
@@ -4742,7 +4744,7 @@ function openDueManagerModal() {
       '<button type="button" class="btn btn-sm" data-ds-act="edit" data-id="' + esc(sc.id) + '">수정</button>' +
       '<button type="button" class="btn btn-sm btn-danger" data-ds-act="del" data-id="' + esc(sc.id) + '">삭제</button>' +
       '</div>';
-  }).join('') : '<p class="hint" style="margin-top:0">등록된 마감일 단축 버튼이 없습니다. [+ 단축 버튼 추가]로 만들어 보세요.</p>') + '</div><p class="hint">새 업무 팝업(캘린더 날짜 클릭 · [새 업무])의 마감일 버튼 줄에 이 순서대로 보입니다. 누르면 계산된 날짜가 마감일 칸에 들어갑니다.</p>';
+  }).join('') : '<p class="hint" style="margin-top:0">등록된 마감일 단축 버튼이 없습니다. [+ 단축 버튼 추가]로 만들어 보세요.</p>') + '</div><p class="hint">새 일정 팝업(캘린더 날짜 클릭 · [새 일정])의 마감일 버튼 줄에 이 순서대로 보입니다. 누르면 계산된 날짜가 마감일 칸에 들어갑니다.</p>';
   showModal({
     title: '마감일 단축 버튼 관리',
     html: html,
@@ -4820,7 +4822,7 @@ function workerModalSubmit(editIdx, source) {
     if (chk) return fail(chk);
     applyWorkerRename(editIdx, name);
     hideModal();
-    toast('작업자 이름을 ‘' + name + '’(으)로 바꿨습니다 · 업무에도 반영', { undo: true });
+    toast('작업자 이름을 ‘' + name + '’(으)로 바꿨습니다 · 일정에도 반영', { undo: true });
     return;
   }
   if (!name) return fail('작업자 이름을 적어 주세요.');
@@ -4863,7 +4865,7 @@ function openWorkerManagerModal(source) {
       '<button type="button" class="btn btn-sm btn-danger" data-wm-act="del" data-i="' + i + '">삭제</button>' +
       '</div>';
   }).join('') : '<p class="hint" style="margin-top:0">등록된 작업자가 없습니다. [+ 작업자 추가]로 만들어 보세요.</p>') +
-    '</div><div class="md-err" id="mworkerMgrErr"></div><p class="hint">이름을 바꾸면 그 작업자가 맡은 업무도 함께 바뀝니다. 업무가 있는 작업자를 지우면 그 업무들은 ‘미지정’으로 바뀝니다.</p>';
+    '</div><div class="md-err" id="mworkerMgrErr"></div><p class="hint">이름을 바꾸면 그 작업자가 맡은 일정도 함께 바뀝니다. 일정이 있는 작업자를 지우면 그 일정들은 ‘미지정’으로 바뀝니다.</p>';
   showModal({
     title: '작업자 관리',
     html: html,
@@ -4892,7 +4894,7 @@ function workerModalRenameFromMgr(i) {
   if (chk) { if (err) err.textContent = chk; inp.focus(); return; }
   applyWorkerRename(i, newName);
   hideModal();
-  toast('작업자 이름을 ‘' + newName + '’(으)로 바꿨습니다 · 업무에도 반영', { undo: true });
+  toast('작업자 이름을 ‘' + newName + '’(으)로 바꿨습니다 · 일정에도 반영', { undo: true });
 }
 function workerModalDeleteFromMgr(i) {
   var old = S.settings.workers[i]; if (old == null) return;
@@ -4905,10 +4907,10 @@ function workerModalDeleteFromMgr(i) {
   }
   showModal({
     title: '작업자를 지울까요?',
-    message: '‘' + old + '’ 작업자를 쓰는 업무가 ' + used.length + '건 있습니다.\n그 업무들을 ‘미지정’으로 바꾸고 작업자를 지웁니다.',
+    message: '‘' + old + '’ 작업자를 쓰는 일정이 ' + used.length + '건 있습니다.\n그 일정들을 ‘미지정’으로 바꾸고 작업자를 지웁니다.',
     buttons: [
       { label: '취소', onClick: function () { openWorkerManagerModal(); } },
-      { label: '미지정으로 옮기고 지우기', kind: 'btn-danger', onClick: function () { applyWorkerDelete(i); toast('‘' + old + '’ 작업자를 지우고 업무 ' + used.length + '건을 ‘미지정’으로 바꿨습니다', { undo: true }); } }
+      { label: '미지정으로 옮기고 지우기', kind: 'btn-danger', onClick: function () { applyWorkerDelete(i); toast('‘' + old + '’ 작업자를 지우고 일정 ' + used.length + '건을 ‘미지정’으로 바꿨습니다', { undo: true }); } }
     ]
   });
 }
@@ -4920,13 +4922,13 @@ function workerDeleteFromSettings(i) {
     toast('‘' + old + '’ 작업자를 지웠습니다', { undo: true });
     return;
   }
-  confirmModal('작업자를 지울까요?', '‘' + old + '’ 작업자를 쓰는 업무가 ' + used.length + '건 있습니다.\n그 업무들을 ‘미지정’으로 바꾸고 작업자를 지웁니다.', '미지정으로 옮기고 지우기', function () {
+  confirmModal('작업자를 지울까요?', '‘' + old + '’ 작업자를 쓰는 일정이 ' + used.length + '건 있습니다.\n그 일정들을 ‘미지정’으로 바꾸고 작업자를 지웁니다.', '미지정으로 옮기고 지우기', function () {
     applyWorkerDelete(i);
-    toast('‘' + old + '’ 작업자를 지우고 업무 ' + used.length + '건을 ‘미지정’으로 바꿨습니다', { undo: true });
+    toast('‘' + old + '’ 작업자를 지우고 일정 ' + used.length + '건을 ‘미지정’으로 바꿨습니다', { undo: true });
   }, 'btn-danger');
 }
 
-/* ---------- v1.6.2: 🌴 연차 전용 직원(leavePeople) 추가·이름 변경·삭제 — 업무 작업자(workers)와 완전히 따로 ---------- */
+/* ---------- v1.6.2: 🌴 연차 전용 직원(leavePeople) 추가·이름 변경·삭제 — 일정 작업자(workers)와 완전히 따로 ---------- */
 function leavePersonCheck(i, newName) {
   if (!newName) return '이름을 적어 주세요.';
   if (newName === S.settings.leavePeople[i]) return 'SAME';
@@ -5033,7 +5035,7 @@ function openLeavePeopleManagerModal() {
       '<button type="button" class="btn btn-sm btn-danger" data-lp-act="del" data-i="' + i + '">삭제</button>' +
       '</div>';
   }).join('') : '<p class="hint" style="margin-top:0">등록된 연차 직원이 없습니다. [+ 연차 직원 추가]로 만들어 보세요.</p>') +
-    '</div><div class="md-err" id="mleaveMgrErr"></div><p class="hint">🌴 연차 탭의 직원 선택 버튼에 이 순서대로 보입니다. 이름을 바꾸면 이미 등록한 연차 기록의 이름도 함께 바뀝니다. 업무 탭의 작업자 목록과는 따로 관리되고, 구글 시트 동기화로 폰·PC에 똑같이 공유됩니다.</p>';
+    '</div><div class="md-err" id="mleaveMgrErr"></div><p class="hint">🌴 연차 탭의 직원 선택 버튼에 이 순서대로 보입니다. 이름을 바꾸면 이미 등록한 연차 기록의 이름도 함께 바뀝니다. 일정 탭의 작업자 목록과는 따로 관리되고, 구글 시트 동기화로 폰·PC에 똑같이 공유됩니다.</p>';
   showModal({
     title: '연차 직원 관리',
     html: html,
@@ -5083,25 +5085,25 @@ function addSamples() {
   S.items = S.items.concat(fresh);
   saveState();
   renderAll(); renderSettings();
-  toast('예시 업무 ' + fresh.length + '건을 넣었습니다', { undo: true });
+  toast('예시 일정 ' + fresh.length + '건을 넣었습니다', { undo: true });
 }
 function onSampleClick() {
   if (!S.items.length) { addSamples(); return; }
-  confirmModal('예시 데이터 추가', '지금 있는 업무 ' + S.items.length + '건은 그대로 두고, 예시 업무 10건을 더 넣을까요?\n(예시 업무에는 목록에 ‘예시’ 표시가 붙습니다)', '예시 넣기', addSamples, 'btn-primary');
+  confirmModal('예시 데이터 추가', '지금 있는 일정 ' + S.items.length + '건은 그대로 두고, 예시 일정 10건을 더 넣을까요?\n(예시 일정에는 목록에 ‘예시’ 표시가 붙습니다)', '예시 넣기', addSamples, 'btn-primary');
 }
 function onWipeClick() {
-  if (!S.items.length) { toast('비울 업무가 없습니다'); return; }
-  confirmModal('전체 비우기', '업무 ' + S.items.length + '건을 모두 지웁니다.\n잘못 비웠으면 바로 뜨는 [되돌리기] 버튼으로 되살릴 수 있습니다.', '전체 비우기', function () {
+  if (!S.items.length) { toast('비울 일정이 없습니다'); return; }
+  confirmModal('전체 비우기', '일정 ' + S.items.length + '건을 모두 지웁니다.\n잘못 비웠으면 바로 뜨는 [되돌리기] 버튼으로 되살릴 수 있습니다.', '전체 비우기', function () {
     pushUndo();
     S.items = [];
     resetForm();
     saveState();
     renderAll(); renderSettings();
-    toast('전체 업무를 비웠습니다', { undo: true });
+    toast('전체 일정을 비웠습니다', { undo: true });
   }, 'btn-danger-fill');
 }
 
-/* ------------------------------ 내 업무 백업(JSON) ------------------------------ */
+/* ------------------------------ 내 일정 백업(JSON) ------------------------------ */
 function backupPayload() {
   return {
     app: 'worklog', v: 1, exportedAt: nowISO(),
@@ -5118,7 +5120,7 @@ function exportBackupJson() {
   var payload = backupPayload();
   var name = '스케줄관리_백업_' + todayStr() + '.json';
   download(name, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
-  toast('백업 파일을 저장했습니다 · 업무 ' + S.items.length + '건 · ' + name);
+  toast('백업 파일을 저장했습니다 · 일정 ' + S.items.length + '건 · ' + name);
 }
 function onBackupFilePicked(ev) {
   var inp = ev.target;
@@ -5135,14 +5137,14 @@ function onBackupFilePicked(ev) {
       return;
     }
     if (!obj || typeof obj !== 'object' || !Array.isArray(obj.items)) {
-      alertModal('백업 파일 형식이 맞지 않습니다', '이 앱에서 저장한 백업 파일에는 업무 목록(items)이 들어 있어야 합니다.\n[현황·설정 → 백업 파일 저장(.json)]으로 다시 저장한 파일을 선택해 주세요.');
+      alertModal('백업 파일 형식이 맞지 않습니다', '이 앱에서 저장한 백업 파일에는 일정 목록(items)이 들어 있어야 합니다.\n[현황·설정 → 백업 파일 저장(.json)]으로 다시 저장한 파일을 선택해 주세요.');
       return;
     }
     var valid = 0;
     obj.items.forEach(function (x) { if (x && typeof x === 'object' && String(x.title == null ? '' : x.title).trim()) valid++; });
-    if (obj.items.length && !valid) { alertModal('백업 파일에 업무가 없습니다', '파일 안에 복원할 수 있는 업무 제목이 없습니다. 다른 백업 파일을 선택해 주세요.'); return; }
+    if (obj.items.length && !valid) { alertModal('백업 파일에 일정이 없습니다', '파일 안에 복원할 수 있는 일정 제목이 없습니다. 다른 백업 파일을 선택해 주세요.'); return; }
     var savedAt = obj.exportedAt ? String(obj.exportedAt).slice(0, 10) : '';
-    confirmModal('백업 파일에서 복원', '지금 기기의 업무 ' + S.items.length + '건·설정을 백업 파일의 업무 ' + valid + '건' + (savedAt ? ' (' + savedAt + ' 저장)' : '') + '(으)로 바꿉니다.\n복원 직후 뜨는 [되돌리기] 버튼으로 한 번 되살릴 수 있습니다.', '복원하기', function () { restoreBackup(obj); }, 'btn-primary');
+    confirmModal('백업 파일에서 복원', '지금 기기의 일정 ' + S.items.length + '건·설정을 백업 파일의 일정 ' + valid + '건' + (savedAt ? ' (' + savedAt + ' 저장)' : '') + '(으)로 바꿉니다.\n복원 직후 뜨는 [되돌리기] 버튼으로 한 번 되살릴 수 있습니다.', '복원하기', function () { restoreBackup(obj); }, 'btn-primary');
   };
   reader.readAsText(file, 'utf-8');
 }
@@ -5168,7 +5170,7 @@ function restoreBackup(obj) {
   saveState();
   renderCatChips(); renderDueChips(); updateFormChips(); updateOwnerUI();
   renderAll(); renderSettings();
-  toast('백업 파일에서 업무 ' + S.items.length + '건을 복원했습니다', { undo: true });
+  toast('백업 파일에서 일정 ' + S.items.length + '건을 복원했습니다', { undo: true });
 }
 
 /* ------------------------------ 전체 렌더 ------------------------------ */
@@ -5198,17 +5200,17 @@ function showTab(name) {
 
 /* ------------------------------ 첫 실행 안내 ------------------------------ */
 function showWelcome() {
-  var html = '<p>처음 오셨네요! 이 앱은 <b>업무를 한 줄 적고 버튼으로 고르면</b> D-day와 주간·월간 보고서까지 자동으로 정리해 주는 스케줄 관리입니다.</p>' +
+  var html = '<p>처음 오셨네요! 이 앱은 <b>일정을 한 줄 적고 버튼으로 고르면</b> D-day와 주간·월간 보고서까지 자동으로 정리해 주는 스케줄 관리입니다.</p>' +
     '<ul class="welcome-list">' +
     '<li><svg class="ic"><use href="#i-check"/></svg>5개 탭: 캘린더(첫 화면) · 할 일 · 검색·엑셀 · 보고서 · 현황·설정</li>' +
-    '<li><svg class="ic"><use href="#i-check"/></svg>월간 캘린더에서 날짜를 누르면 그 날짜 기준 업무 등록 팝업(그날 업무 요약 + 새 업무 적기)이 열림 · 2025~2050년 한국 공휴일 · 내가 추가한 쉬는 날 · 지연 바로가기 · 작업자 필터</li>' +
-    '<li><svg class="ic"><use href="#i-check"/></svg>‘검색·엑셀’ 탭: 모든 날짜 업무를 찾고 표로 보고 엑셀로 내려받기 · 정렬 · 여러 건 한 번에 완료·삭제</li>' +
-    '<li><svg class="ic"><use href="#i-check"/></svg>자주 쓰는 업무는 템플릿으로 1클릭 입력 · 내 업무 백업(.json) 저장·복원</li>' +
+    '<li><svg class="ic"><use href="#i-check"/></svg>월간 캘린더에서 날짜를 누르면 그 날짜 기준 일정 등록 팝업(그날 일정 요약 + 새 일정 적기)이 열림 · 2025~2050년 한국 공휴일 · 내가 추가한 쉬는 날 · 지연 바로가기 · 작업자 필터</li>' +
+    '<li><svg class="ic"><use href="#i-check"/></svg>‘검색·엑셀’ 탭: 모든 날짜 일정을 찾고 표로 보고 엑셀로 내려받기 · 정렬 · 여러 건 한 번에 완료·삭제</li>' +
+    '<li><svg class="ic"><use href="#i-check"/></svg>자주 쓰는 일정은 템플릿으로 1클릭 입력 · 내 일정 백업(.json) 저장·복원</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>마감 지남(빨강) · 0~2일 남음(노랑) 배지 자동 계산</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>주간·월간 보고서를 작업자별로 골라 카톡·메일용 복사, A4 PDF, 엑셀로 한 번에</li>' +
-    '<li><svg class="ic"><use href="#i-check"/></svg>앱을 열면 오늘 마감(D-DAY)·지연 업무를 알림 배너로 알려 주고, 업무 등록·수정 팝업에서 폰 캘린더(.ics) 알림도 선택으로 받기</li>' +
+    '<li><svg class="ic"><use href="#i-check"/></svg>앱을 열면 오늘 마감(D-DAY)·지연 일정을 알림 배너로 알려 주고, 일정 등록·수정 팝업에서 폰 캘린더(.ics) 알림도 선택으로 받기</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>선택 시간 입력(14:00 거래처 미팅) · 월간/주간 보기 전환 · 날짜와 상관없는 📌 빠른 메모(자동 저장)</li>' +
-    '<li><svg class="ic"><use href="#i-check"/></svg>날짜 클릭 등록 팝업의 <b>📋 업무 | 📦 입고 | 🌴 연차</b> 빠른 탭 — 입고·연차는 품목·수량 / 구분·이름만 적고 3초 컷, 달력에서 초록 📦 · 주황 🌴 배지로 구분</li>' +
+    '<li><svg class="ic"><use href="#i-check"/></svg>날짜 클릭 등록 팝업의 <b>📋 일정 | 📦 입고 | 🌴 연차</b> 빠른 탭 — 입고·연차는 품목·수량 / 구분·이름만 적고 3초 컷, 달력에서 초록 📦 · 주황 🌴 배지로 구분</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>입력한 내용은 이 기기에 자동 저장 (구글 시트 연동은 설정에서)</li>' +
     '</ul>' +
     '<p style="margin-top:10px">먼저 예시 데이터로 둘러볼까요?</p>';
@@ -5216,8 +5218,8 @@ function showWelcome() {
     title: '환영합니다 · 스케줄 관리',
     html: html,
     buttons: [
-      { label: '빈 업무로 시작', onClick: function () { S.onboarded = true; saveState(); renderAll(); toast('빈 업무로 시작합니다 · [+ 새 업무] 버튼이나 캘린더 날짜를 눌러 첫 업무를 적어 보세요'); } },
-      { label: '예시 데이터로 시작', kind: 'btn-primary', onClick: function () { S.onboarded = true; S.items = sampleItems(); saveState(); renderAll(); renderSettings(); toast('예시 업무 10건을 넣었습니다 · 마음껏 눌러 보세요'); } }
+      { label: '빈 일정으로 시작', onClick: function () { S.onboarded = true; saveState(); renderAll(); toast('빈 일정으로 시작합니다 · [+ 새 일정] 버튼이나 캘린더 날짜를 눌러 첫 일정을 적어 보세요'); } },
+      { label: '예시 데이터로 시작', kind: 'btn-primary', onClick: function () { S.onboarded = true; S.items = sampleItems(); saveState(); renderAll(); renderSettings(); toast('예시 일정 10건을 넣었습니다 · 마음껏 눌러 보세요'); } }
     ]
   });
 }
@@ -5250,9 +5252,9 @@ function bindEvents() {
   $('#btnQuickMemoClear').addEventListener('click', clearQuickMemo);
   $('#btnBackToday').addEventListener('click', function () {
     setSelectedDate(todayStr());
-    toast('오늘(' + fmtDateLabel(todayStr()) + ') 업무로 돌아왔습니다');
+    toast('오늘(' + fmtDateLabel(todayStr()) + ') 일정으로 돌아왔습니다');
   });
-  /* 캘린더 작업자 필터 · 지연 업무 바로가기 */
+  /* 캘린더 작업자 필터 · 지연 일정 바로가기 */
   $('#calOwner').addEventListener('change', function () {
     calFilter.owner = $('#calOwner').value;
     renderCalendar();
@@ -5265,16 +5267,16 @@ function bindEvents() {
     $('#listQ').value = ''; $('#listStatus').value = 'over'; $('#listCat').value = 'all'; $('#listPeriod').value = 'all';
     renderList();
     showTab('list');
-    toast('지연 업무 ' + filteredItems().length + '건을 검색·엑셀 탭에 걸러서 열었습니다');
+    toast('지연 일정 ' + filteredItems().length + '건을 검색·엑셀 탭에 걸러서 열었습니다');
   });
-  /* 새 업무 팝업 열기 (할 일 탭 상단 · 캘린더 상단) */
+  /* 새 일정 팝업 열기 (할 일 탭 상단 · 캘린더 상단) */
   $('#btnNewTaskToday').addEventListener('click', function () { openNewTaskModal(); });
   $('#btnNewTaskCal').addEventListener('click', function () { openNewTaskModal(); });
   $('#btnTaskModalClose').addEventListener('click', closeTaskModal);
   $('#taskModalOv').addEventListener('click', function (e) { if (e.target === $('#taskModalOv')) closeTaskModal(); });
   $('#btnTaskGoToday').addEventListener('click', goTodayTabFromModal);
   $('#btnIcsNow').addEventListener('click', downloadIcsFromModal);
-  /* v1.6: 📋 업무 | 📦 입고 | 🌴 연차 빠른 등록 탭 */
+  /* v1.6: 📋 일정 | 📦 입고 | 🌴 연차 빠른 등록 탭 */
   $('#tmTypeTabs').addEventListener('click', function (e) {
     var tb = e.target.closest ? e.target.closest('[data-tm-type]') : null;
     if (!tb || tb.disabled) return;
@@ -5330,7 +5332,7 @@ function bindEvents() {
     updateStartupAlert();
   });
 
-  /* 자주 쓰는 업무 템플릿 */
+  /* 자주 쓰는 일정 템플릿 */
   $('#btnTplSave').addEventListener('click', openTplSaveModal);
   $('#btnTplManage').addEventListener('click', openTplManagerModal);
 
@@ -5349,8 +5351,8 @@ function bindEvents() {
     if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); onSubmitForm(); }
   });
   $('#btnSave').addEventListener('click', onSubmitForm);
-  $('#btnCancelEdit').addEventListener('click', function () { hideTaskModal({ cancelEdit: true }); toast('수정을 취소했습니다 · 원래 업무는 그대로입니다'); });
-  $('#btnEditCancelTop').addEventListener('click', function () { hideTaskModal({ cancelEdit: true }); toast('수정을 취소했습니다 · 원래 업무는 그대로입니다'); });
+  $('#btnCancelEdit').addEventListener('click', function () { hideTaskModal({ cancelEdit: true }); toast('수정을 취소했습니다 · 원래 일정은 그대로입니다'); });
+  $('#btnEditCancelTop').addEventListener('click', function () { hideTaskModal({ cancelEdit: true }); toast('수정을 취소했습니다 · 원래 일정은 그대로입니다'); });
 
   /* 세부 체크리스트 입력칸 */
   $('#fSubNew').addEventListener('keydown', function (e) {
@@ -5553,9 +5555,9 @@ function bindEvents() {
     reportState.owner = $('#rpOwner').value;
     renderReport();
     if (reportState.owner === '__group') toast('보고서를 작업자별로 묶어서 보여 줍니다');
-    else if (reportState.owner === 'all') toast('모든 작업자의 업무로 보고서를 만듭니다');
-    else if (reportState.owner === '__none') toast('작업자 미지정 업무만 보고서에 담습니다');
-    else toast('작업자 ‘' + reportState.owner + '’ 업무만 보고서에 담습니다');
+    else if (reportState.owner === 'all') toast('모든 작업자의 일정으로 보고서를 만듭니다');
+    else if (reportState.owner === '__none') toast('작업자 미지정 일정만 보고서에 담습니다');
+    else toast('작업자 ‘' + reportState.owner + '’ 일정만 보고서에 담습니다');
   });
   $('#btnCopyReport').addEventListener('click', copyReport);
   $('#btnPrintReport').addEventListener('click', printReport);
@@ -5581,7 +5583,7 @@ function bindEvents() {
   $('#btnWipe').addEventListener('click', onWipeClick);
   $('#btnBackupSave').addEventListener('click', exportBackupJson);
   $('#btnBackupLoad').addEventListener('click', function () {
-    if (IS_DEMO) { demoNotice('체험용 데모에서는 백업 파일 복원을 사용할 수 없습니다.\n정식 구매 버전에서 내 업무를 .json 파일로 백업하고 복원할 수 있습니다.'); return; }
+    if (IS_DEMO) { demoNotice('체험용 데모에서는 백업 파일 복원을 사용할 수 없습니다.\n정식 구매 버전에서 내 일정을 .json 파일로 백업하고 복원할 수 있습니다.'); return; }
     var f = $('#backupFile'); if (f) { f.value = ''; f.click(); }
   });
   $('#backupFile').addEventListener('change', onBackupFilePicked);
@@ -5594,7 +5596,7 @@ function bindEvents() {
     writeLocal();
     if (S.settings.syncAuto && sheetReady() && !IS_DEMO) scheduleAutoSync();
     renderSyncStatus();
-    toast(S.settings.syncAuto ? '업무를 고치면 구글 시트로 자동 저장합니다' : '자동 저장을 껐습니다 · [시트로 저장]은 직접 누를 수 있습니다');
+    toast(S.settings.syncAuto ? '일정을 고치면 구글 시트로 자동 저장합니다' : '자동 저장을 껐습니다 · [시트로 저장]은 직접 누를 수 있습니다');
   });
   $('#syncUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveSyncUrl(); } });
 
