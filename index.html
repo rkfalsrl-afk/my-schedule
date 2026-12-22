@@ -1310,7 +1310,7 @@ body.is-demo .demo-hide{display:none !important}
    ===================================================================== */
 var IS_DEMO = false; /* 개인용 빌드 — 데모(체험) 제한 없음 */
 
-var APP_VERSION = '1.6';
+var APP_VERSION = '1.6.1';
 var STORE_KEY   = IS_DEMO ? 'wl_demo_state_v1' : 'wl_state_v1';
 var DRAFT_KEY   = IS_DEMO ? 'wl_demo_draft_v1' : 'wl_draft_v1';
 var TRIAL_KEY   = '_demo_started_at_worklog';
@@ -1713,6 +1713,8 @@ var undoStack = [];
 var toastTimer = null, toastUndoCb = null;
 var draftTimer = null;
 var autoSyncTimer = null, syncBusy = false, syncFailed = '';
+var remoteSheetCount = null;   /* 마지막으로 시트에서 확인한 업무 건수 (null = 아직 모름) */
+var emptySyncWarned = false;   /* 빈 목록 자동 저장 차단 안내를 이미 띄웠는지 */
 var demoStartedAt = 0, demoExpired = false;
 /* 캘린더 · 날짜 선택 상태 (selectedDate: 할 일 탭·업무 등록 팝업이 보고 있는 날짜, calView: 달력에 보이는 달) */
 var selectedDate = '';
@@ -4126,6 +4128,7 @@ function renderSyncPill(txt) {
   pill.classList.remove('ok', 'busy');
   if (txt) { pill.classList.add('busy'); tx.textContent = txt; return; }
   if (IS_DEMO) { tx.textContent = '체험용'; return; }
+  if (syncFailed) { tx.textContent = '시트 연결 오류'; return; }
   if (sheetReady() && S.settings.lastSync) { pill.classList.add('ok'); tx.textContent = '시트 연결됨'; }
   else if (sheetReady()) { tx.textContent = '시트 주소 있음'; }
   else tx.textContent = '이 기기에 저장';
@@ -4151,6 +4154,45 @@ function scheduleAutoSync() {
   clearTimeout(autoSyncTimer);
   autoSyncTimer = setTimeout(function () { pushSheet(true); }, 1500);
 }
+/* 시트에 저장된 업무 건수를 기억한다 (빈 목록 자동 덮어쓰기 차단 판단에 쓴다) */
+function noteRemoteCount(res) {
+  if (res && typeof res.count === 'number') remoteSheetCount = res.count;
+  else if (res && res.data && Array.isArray(res.data.items)) remoteSheetCount = res.data.items.length;
+}
+function itemsSignature(items) {
+  var a = [];
+  (items || []).forEach(function (it) { var n = normalizeItem(it, []); if (n) a.push(n); });
+  return JSON.stringify(a);
+}
+/* 시트에서 GET load → 내용이 다르면 applyRemote (되돌리기 포함) */
+function fetchRemoteAndApply(silent) {
+  if (IS_DEMO) { if (!silent) demoSheetNotice(); return; }
+  if (!sheetReady()) { if (!silent) toast('구글 시트 주소를 먼저 넣고 [주소 저장]을 눌러 주세요.', { error: true }); return; }
+  if (syncBusy) { if (!silent) toast('시트와 주고받는 중입니다. 잠시만 기다려 주세요.'); return; }
+  syncBusy = true; renderSyncStatus(); renderSyncPill('불러오는 중…');
+  sheetApi('load', null, 'GET').then(function (res) {
+    syncBusy = false;
+    if (!res || !res.ok) throw new Error((res && res.error) || '응답 오류');
+    if (!res.data || !Array.isArray(res.data.items)) throw new Error('시트에 저장된 업무 자료가 없습니다. 먼저 [시트로 저장]을 눌러 주세요.');
+    noteRemoteCount(res);
+    syncFailed = '';
+    if (itemsSignature(S.items) === itemsSignature(res.data.items)) {
+      S.settings.lastSync = res.savedAt || S.settings.lastSync || nowISO();
+      writeLocal(); renderSyncStatus();
+      if (!silent) toast('이 기기와 시트의 업무가 같습니다 · 업무 ' + S.items.length + '건');
+      return;
+    }
+    pushUndo();
+    applyRemote(res.data, res.savedAt);
+    renderSyncStatus();
+    toast('구글 시트에서 업무 ' + S.items.length + '건을 불러왔습니다', { undo: true });
+  }).catch(function (err) {
+    syncBusy = false;
+    syncFailed = '시트에서 불러오지 못했습니다: ' + sheetErrMsg(err);
+    renderSyncStatus();
+    if (!silent) toast(syncFailed, { error: true });
+  });
+}
 function saveSyncUrl() {
   if (IS_DEMO) { demoSheetNotice(); return; }
   var val = String($('#syncUrl').value || '').trim();
@@ -4158,13 +4200,57 @@ function saveSyncUrl() {
     alertModal('주소를 확인해 주세요', '구글 앱스 스크립트 웹앱 주소는 보통 아래처럼 생겼습니다.\nhttps://script.google.com/macros/s/AKfycb…/exec\n\n[배포 → 새 배포 → 웹 앱]에서 나온 /exec 주소를 그대로 붙여넣어 주세요.');
     return;
   }
+  if (val && syncBusy) { toast('시트와 주고받는 중입니다. 잠시만 기다려 주세요.'); return; }
+  var changed = val !== sheetUrl();
   S.settings.syncUrl = val;
   if (!val) S.settings.lastSync = '';
+  if (changed) remoteSheetCount = null;
   syncFailed = '';
+  clearTimeout(autoSyncTimer);
   writeLocal();
-  if (val && S.settings.syncAuto) scheduleAutoSync();
   renderSyncStatus();
-  toast(val ? '시트 주소를 저장했습니다. [연결 테스트]로 확인해 보세요.' : '시트 주소를 지웠습니다. 이 기기에만 저장합니다.');
+  if (!val) { toast('시트 주소를 지웠습니다. 이 기기에만 저장합니다.'); return; }
+  /* ★ 주소를 저장할 때는 절대 자동으로 시트에 덮어쓰지(push) 않는다.
+     먼저 시트의 건수를 확인해 — 비어 있는 새 기기면 자동으로 불러오고, 둘 다 데이터가 있으면 묻는다. */
+  var localCount = S.items.length;
+  syncBusy = true; renderSyncStatus(); renderSyncPill('확인 중…');
+  sheetApi('ping', null, 'GET').then(function (res) {
+    syncBusy = false;
+    if (!res || !res.ok) throw new Error((res && res.error) || '응답 오류');
+    noteRemoteCount(res);
+    var count = (typeof res.count === 'number') ? res.count : 0;
+    if (res.lastSavedAt && !S.settings.lastSync) S.settings.lastSync = res.lastSavedAt;
+    writeLocal();
+    if (count > 0) {
+      if (localCount === 0) {
+        /* 빈 새 기기 → 시트에 저장된 업무를 자동으로 불러온다 (덮어쓰기 금지) */
+        fetchRemoteAndApply(false);
+      } else {
+        /* 이 기기에도 데이터가 있으면 어느 쪽을 둘지 묻는다 */
+        renderSyncStatus();
+        showModal({
+          title: '시트에 저장된 업무가 있습니다',
+          message: '구글 시트에 업무 ' + count + '건이 저장되어 있고, 이 기기에는 업무 ' + localCount + '건이 있습니다.\n어느 쪽을 이 기기에 둘까요? (이 기기를 유지해도 시트의 내용은 바뀌지 않습니다)',
+          buttons: [
+            { label: '이 기기 ' + localCount + '건 유지', onClick: function () { renderSyncStatus(); toast('이 기기의 업무 ' + localCount + '건을 그대로 둡니다 · 시트에 올리려면 [시트로 저장]을 눌러 주세요'); } },
+            { label: '시트 ' + count + '건 불러오기', kind: 'btn-primary', onClick: function () { fetchRemoteAndApply(false); } }
+          ]
+        });
+      }
+    } else if (localCount > 0) {
+      /* 시트는 비어 있고 이 기기에만 데이터가 있음 → 사용자가 동의할 때만 올린다 */
+      renderSyncStatus();
+      confirmModal('시트가 비어 있습니다', '구글 시트에 저장된 업무가 없습니다.\n이 기기에 있는 업무 ' + localCount + '건을 구글 시트에 올릴까요?\n(나중에 [시트로 저장] 버튼을 눌러도 됩니다)', '시트로 저장', function () { pushSheet(false); }, 'btn-primary');
+    } else {
+      renderSyncStatus();
+      toast('시트 주소를 저장했습니다 · 시트에는 아직 저장된 업무가 없습니다');
+    }
+  }).catch(function (err) {
+    syncBusy = false;
+    syncFailed = '시트에 연결하지 못했습니다: ' + sheetErrMsg(err);
+    renderSyncStatus();
+    toast(syncFailed, { error: true });
+  });
 }
 function pushSheet(silent) {
   if (IS_DEMO) { if (!silent) demoSheetNotice(); return; }
@@ -4173,10 +4259,30 @@ function pushSheet(silent) {
     return;
   }
   if (syncBusy) { if (!silent) toast('시트와 주고받는 중입니다. 잠시만 기다려 주세요.'); return; }
+  /* ★ 빈 목록이 시트의 기존 데이터를 덮어쓰지 않게 막는다 */
+  if (!S.items.length) {
+    if (silent) {
+      /* 자동 저장(silent)으로는 빈 목록을 절대 올리지 않는다 — 시트 건수를 아직 몰라도, 시트에 데이터가 있어도 차단 */
+      if (!emptySyncWarned) {
+        emptySyncWarned = true;
+        toast('이 기기에 업무가 없어 자동 저장을 건너뛰었습니다 · 시트까지 비우려면 [시트로 저장]을 눌러 주세요');
+      }
+      return;
+    }
+    /* 수동 [시트로 저장]이어도 빈 목록이면 한 번 더 확인한다 */
+    confirmModal('빈 목록으로 저장할까요?', '이 기기에 등록된 업무가 없습니다.\n이대로 저장하면 시트의 기존 데이터도 모두 비워집니다. 정말 저장할까요?', '비우고 저장', function () { pushSheetNow(false); }, 'btn-danger');
+    return;
+  }
+  emptySyncWarned = false;
+  pushSheetNow(silent);
+}
+function pushSheetNow(silent) {
+  if (syncBusy) { if (!silent) toast('시트와 주고받는 중입니다. 잠시만 기다려 주세요.'); return; }
   syncBusy = true; renderSyncStatus(); renderSyncPill('저장 중…');
   sheetApi('save', { data: sheetPayload() }, 'POST').then(function (res) {
     syncBusy = false;
     if (!res || !res.ok) throw new Error((res && res.error) || '응답 오류');
+    noteRemoteCount(res);
     S.settings.lastSync = res.savedAt || nowISO();
     writeLocal();
     syncFailed = '';
@@ -4189,13 +4295,16 @@ function pushSheet(silent) {
     if (!silent) toast(syncFailed, { error: true });
   });
 }
-function applyRemote(payload, savedAt) {
-  var incoming = normalizeState({ items: payload.items, settings: Object.assign({}, {
+function remoteStateFrom(payload) {
+  return normalizeState({ items: payload.items, settings: Object.assign({}, {
     ownerName: S.settings.ownerName, orgName: S.settings.orgName, teamMode: S.settings.teamMode, showStartupAlert: S.settings.showStartupAlert !== false, quickMemo: S.settings.quickMemo || '', quickMemoOpen: S.settings.quickMemoOpen !== false,
     cats: S.settings.cats, dueShortcuts: S.settings.dueShortcuts, workers: S.settings.workers, templates: S.settings.templates,
     customHolidays: S.settings.customHolidays,
     syncUrl: S.settings.syncUrl, syncAuto: S.settings.syncAuto
   }, payload.settings || {}), onboarded: true });
+}
+function applyRemote(payload, savedAt) {
+  var incoming = remoteStateFrom(payload);
   S.items = incoming.items;
   S.settings.cats = incoming.settings.cats;
   S.settings.dueShortcuts = incoming.settings.dueShortcuts;
@@ -4220,25 +4329,9 @@ function pullSheet(silent) {
   if (IS_DEMO) { if (!silent) demoSheetNotice(); return; }
   if (!sheetReady()) { if (!silent) toast('구글 시트 주소를 먼저 넣고 [주소 저장]을 눌러 주세요.', { error: true }); return; }
   if (syncBusy) { if (!silent) toast('시트와 주고받는 중입니다. 잠시만 기다려 주세요.'); return; }
-  function go() {
-    syncBusy = true; renderSyncStatus(); renderSyncPill('불러오는 중…');
-    sheetApi('load', null, 'GET').then(function (res) {
-      syncBusy = false;
-      if (!res || !res.ok) throw new Error((res && res.error) || '응답 오류');
-      if (!res.data || !Array.isArray(res.data.items)) throw new Error('시트에 저장된 업무 자료가 없습니다. 먼저 [시트로 저장]을 눌러 주세요.');
-      pushUndo();
-      applyRemote(res.data, res.savedAt);
-      toast('구글 시트에서 업무 ' + S.items.length + '건을 불러왔습니다', { undo: true });
-    }).catch(function (err) {
-      syncBusy = false;
-      syncFailed = '시트에서 불러오지 못했습니다: ' + sheetErrMsg(err);
-      renderSyncStatus();
-      if (!silent) toast(syncFailed, { error: true });
-    });
-  }
   if (S.items.length && !silent) {
-    confirmModal('시트에서 불러오기', '이 기기의 업무 ' + S.items.length + '건을 구글 시트에 있는 내용으로 바꿉니다.\n(잘못 불러왔으면 바로 뜨는 되돌리기로 복구할 수 있습니다.)', '불러오기', go, 'btn-primary');
-  } else go();
+    confirmModal('시트에서 불러오기', '이 기기의 업무 ' + S.items.length + '건을 구글 시트에 있는 내용으로 바꿉니다.\n(잘못 불러왔으면 바로 뜨는 되돌리기로 복구할 수 있습니다.)', '불러오기', function () { fetchRemoteAndApply(false); }, 'btn-primary');
+  } else fetchRemoteAndApply(silent);
 }
 function testSheet() {
   if (IS_DEMO) { demoSheetNotice(); return; }
@@ -4248,6 +4341,7 @@ function testSheet() {
   sheetApi('ping', null, 'GET').then(function (res) {
     syncBusy = false;
     if (!res || !res.ok) throw new Error((res && res.error) || '응답 오류');
+    noteRemoteCount(res);
     syncFailed = '';
     if (res.lastSavedAt && !S.settings.lastSync) S.settings.lastSync = res.lastSavedAt;
     writeLocal(); renderSyncStatus();
@@ -4257,6 +4351,36 @@ function testSheet() {
     syncFailed = '연결 테스트 실패: ' + sheetErrMsg(err);
     renderSyncStatus();
     toast(syncFailed, { error: true });
+  });
+}
+/* 앱 시작 시 조용한 자동 불러오기 — GET load 만 한다. 실패해도 이 기기 데이터는 그대로 두고 경고만 표시 */
+function startupSheetLoad() {
+  if (IS_DEMO) return;
+  if (!sheetReady() || !S.settings.syncAuto) return;
+  if (syncBusy) return;
+  syncBusy = true; renderSyncStatus(); renderSyncPill('불러오는 중…');
+  sheetApi('load', null, 'GET').then(function (res) {
+    syncBusy = false;
+    if (!res || !res.ok) throw new Error((res && res.error) || '응답 오류');
+    var hasData = !!(res.data && Array.isArray(res.data.items) && res.data.items.length);
+    noteRemoteCount(res);
+    if (!hasData) remoteSheetCount = 0;
+    syncFailed = '';
+    /* ★ 시트가 비어(0건) 있는데 이 기기에 데이터가 있으면 절대 덮어쓰지 않는다 */
+    if (!hasData) { renderSyncStatus(); return; }
+    if (itemsSignature(S.items) === itemsSignature(res.data.items)) {
+      if (res.savedAt) S.settings.lastSync = res.savedAt;
+      writeLocal(); renderSyncStatus();
+      return;
+    }
+    pushUndo();
+    applyRemote(res.data, res.savedAt);
+    renderSyncStatus();
+    toast('구글 시트에서 업무 ' + S.items.length + '건을 불러왔습니다', { undo: true });
+  }).catch(function (err) {
+    syncBusy = false;
+    syncFailed = '시트에서 불러오지 못했습니다: ' + sheetErrMsg(err);
+    renderSyncStatus();
   });
 }
 
@@ -5281,6 +5405,7 @@ function init() {
 
   if (IS_DEMO) { renderSyncStatus(); }
   if (!IS_DEMO && !S.onboarded) { saveState(); showWelcome(); }
+  else if (!IS_DEMO) startupSheetLoad();
 }
 
 /* PWA 서비스워커 (안드로이드 홈 화면 설치·오프라인 열기) */
