@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#162238">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="일정명·분류·우선순위·마감일을 버튼으로 빠르게 적고 D-day, 주간·월간 보고서를 한 번에 만드는 가벼운 스케줄 관리 웹앱">
+<meta name="description" content="업무·일정·입고·연차를 버튼으로 빠르게 적고 D-day, 주간·월간 보고서를 한 번에 만드는 가벼운 스케줄 관리 웹앱">
 <title>스케줄 관리 · D-day &amp; 주간보고</title>
 <meta name="apple-mobile-web-app-title" content="스케줄 관리">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -566,6 +566,7 @@ select.inp{padding-right:8px}
 .tm-tab{flex:1 1 0;min-width:0;min-height:42px;padding:0 6px;border:1.5px solid var(--line3);border-radius:12px;background:#F8FAFC;font-size:13.5px;font-weight:800;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;letter-spacing:-.01em}
 .tm-tab:hover{border-color:var(--accent-line)}
 .tm-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 16px -12px rgba(2,132,199,.9)}
+.tm-tab[data-tm-type="event"][aria-selected="true"]{background:#7C3AED;border-color:#7C3AED;box-shadow:0 8px 16px -12px rgba(124,58,237,.9)}
 .tm-tab[data-tm-type="in"][aria-selected="true"]{background:#059669;border-color:#059669;box-shadow:0 8px 16px -12px rgba(5,150,105,.9)}
 .tm-tab[data-tm-type="leave"][aria-selected="true"]{background:#D97706;border-color:#D97706;box-shadow:0 8px 16px -12px rgba(217,119,6,.9)}
 .tm-tab:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
@@ -580,21 +581,33 @@ select.inp{padding-right:8px}
 .quick-card .leave-people-row .chip:disabled{opacity:.45;cursor:not-allowed}
 .quick-card .leave-people-hint{margin:6px 0 0}
 .btn-in{background:linear-gradient(180deg,#10B981,#059669);border-color:#059669;color:#fff;box-shadow:0 10px 20px -14px rgba(5,150,105,.95)}
+.btn-event{background:linear-gradient(180deg,#8B5CF6,#7C3AED);border-color:#7C3AED;color:#fff;box-shadow:0 10px 20px -14px rgba(124,58,237,.95)}
 .btn-leave{background:linear-gradient(180deg,#F59E0B,#D97706);border-color:#D97706;color:#fff;box-shadow:0 10px 20px -14px rgba(217,119,6,.95)}
+.cal-chip.is-event{background:#EDE9FE;color:#5B21B6;border-color:#DDD6FE}
 .cal-chip.is-in{background:#D1FAE5;color:#065F46;border-color:#A7F3D0}
 .cal-chip.is-leave{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
-.cal-legend .lg-in{background:#10B981}.cal-legend .lg-leave{background:#F59E0B}
+.cal-legend .lg-event{background:#7C3AED}.cal-legend .lg-in{background:#10B981}.cal-legend .lg-leave{background:#F59E0B}
+.bdg-event{background:#EDE9FE;color:#5B21B6;border-color:#DDD6FE}
 .bdg-in{background:#D1FAE5;color:#065F46;border-color:#A7F3D0}
 .bdg-leave{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+.xst-event{background:#EDE9FE;color:#5B21B6}
 .xst-in{background:#D1FAE5;color:#065F46}
 .xst-leave{background:#FEF3C7;color:#92400E}
+.xcat-event{background:#EDE9FE;color:#5B21B6}
 .xcat-in{background:#D1FAE5;color:#065F46}
 .xcat-leave{background:#FEF3C7;color:#92400E}
-.item.q-in .it-title,.item.q-leave .it-title{text-decoration:none;color:var(--ink)}
+.rcat-event,.rp-cat-event{background:#EDE9FE;color:#5B21B6}
+.rcat-in,.rp-cat-in{background:#D1FAE5;color:#065F46}
+.rcat-leave,.rp-cat-leave{background:#FEF3C7;color:#92400E}
+.item.q-event .it-title,.item.q-in .it-title,.item.q-leave .it-title{text-decoration:none;color:var(--ink)}
 @media(max-width:640px){
   .tm-tabs{padding:9px 14px 0;gap:5px}
-  .tm-tab{min-height:40px;font-size:12.5px}
+  .tm-tab{min-height:40px;font-size:12.5px;padding:0 4px;gap:3px}
   .quick-card .leave-people-chips{max-height:112px}
+}
+@media(max-width:420px){
+  .tm-tabs{padding:8px 10px 0;gap:4px}
+  .tm-tab{min-height:38px;font-size:12px;padding:0 2px;gap:2px}
 }
 .db-new{flex:0 0 auto}
 .cal-new{flex:0 0 auto}
@@ -707,14 +720,14 @@ body.is-demo .demo-hide{display:none !important}
     </div>
   </div>
   <div class="card cal-card">
-    <h2><svg class="ic"><use href="#i-cal"/></svg><span id="calH2Tx">월간 캘린더</span><small>날짜를 누르면 일정·입고·연차 등록 팝업이 열립니다</small></h2>
+    <h2><svg class="ic"><use href="#i-cal"/></svg><span id="calH2Tx">월간 캘린더</span><small>날짜를 누르면 업무·일정·입고·연차 등록 팝업이 열립니다</small></h2>
     <div class="cal-tools">
       <button type="button" class="cal-overdue-btn hidden" id="calOverdueBtn"><svg class="ic"><use href="#i-alert"/></svg><span id="calOverdueTx">지연 0건</span></button>
       <div class="cal-owner-wrap">
         <label for="calOwner">작업자</label>
         <select class="inp cal-owner-sel" id="calOwner" aria-label="캘린더 작업자 필터"><option value="all">전체</option></select>
       </div>
-      <button type="button" class="btn btn-sm btn-primary cal-new" id="btnNewTaskCal" aria-label="새 일정 적기"><svg class="ic ic-sm"><use href="#i-plus"/></svg>새 일정</button>
+      <button type="button" class="btn btn-sm btn-primary cal-new" id="btnNewTaskCal" aria-label="새 업무 적기"><svg class="ic ic-sm"><use href="#i-plus"/></svg>새 업무</button>
     </div>
     <div class="cal-top">
       <button type="button" class="btn cal-nav-btn" id="calPrev" aria-label="이전 달"><svg class="ic"><use href="#i-chev-l"/></svg>이전 달</button>
@@ -728,11 +741,11 @@ body.is-demo .demo-hide{display:none !important}
     </div>
     <div class="cal-meta">
       <span class="cal-sum" id="calSum"></span>
-      <span class="cal-legend"><span><i class="lg-over"></i>지연</span><span><i class="lg-doing"></i>진행중</span><span><i class="lg-hold"></i>보류</span><span><i class="lg-done"></i>완료</span><span><i class="lg-in"></i>📦 입고</span><span><i class="lg-leave"></i>🌴 연차</span></span>
+      <span class="cal-legend"><span><i class="lg-over"></i>지연</span><span><i class="lg-doing"></i>진행중</span><span><i class="lg-hold"></i>보류</span><span><i class="lg-done"></i>완료</span><span><i class="lg-event"></i>📅 일정</span><span><i class="lg-in"></i>📦 입고</span><span><i class="lg-leave"></i>🌴 연차</span></span>
     </div>
     <div class="cal-wd" aria-hidden="true"><span class="wd-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="wd-sat">토</span></div>
     <div class="cal-grid" id="calGrid" role="group" aria-label="월간 날짜"></div>
-    <p class="hint cal-foot">색은 그 날짜 일정의 상태입니다(빨강 지연 · 파랑 진행중 · 회색 보류 · 초록 완료). 📦 입고는 초록, 🌴 연차는 주황 배지로 일정과 구분되고, 날짜를 누른 팝업 위의 <b>📋 일정 | 📦 입고 | 🌴 연차</b> 탭에서 바로 빠르게 등록할 수 있습니다. 공휴일은 날짜와 이름이 빨간색으로 표시됩니다. 2025~2050년 한국 공휴일(설날·추석·부처님오신날·대체공휴일 포함)이 들어 있고, 내가 추가한 쉬는 날도 공휴일과 같이 빨간색으로 표시됩니다. 마감일이 없는 일정은 적어 둔(작성) 날짜에 표시됩니다. 날짜 칸을 누르면 그 날짜 기준 ‘일정 등록’ 팝업이 열리고(그날 일정 요약 + 새 일정 적기), 새 일정의 마감일도 그 날짜로 기본 입력됩니다. 팝업 안 [할 일 탭에서 보기]를 누르면 ‘할 일’ 탭이 그 날짜로 열립니다. 위의 작업자 필터로 달력과 월간 요약을 한 사람 기준으로 걸러 볼 수 있고, 지연 일정이 있으면 ⚠ 지연 N건 배지로 바로 확인할 수 있습니다. 오른쪽 <b>월간 / 주간</b> 버튼으로 보기를 바꾸면 선택한 날짜가 들어 있는 일~토 7일을 큼직하게 펼쳐 볼 수 있고(이전 주 · 다음 주 · 이번 주), 시간을 넣은 일정은 칩에 <b>14:00</b>처럼 시간이 함께 보입니다. 달력 아래 <b>📌 빠른 메모</b>에는 날짜와 상관없는 메모·연락처를 적어 두면 바로 자동 저장됩니다.</p>
+    <p class="hint cal-foot">색은 그 날짜 업무의 상태입니다(빨강 지연 · 파랑 진행중 · 회색 보류 · 초록 완료). 📅 일정은 보라, 📦 입고는 초록, 🌴 연차는 주황 배지로 구분되고, 날짜를 누른 팝업 위의 <b>💼 업무 | 📅 일정 | 📦 입고 | 🌴 연차</b> 탭에서 바로 빠르게 등록할 수 있습니다. 공휴일은 날짜와 이름이 빨간색으로 표시됩니다. 2025~2050년 한국 공휴일(설날·추석·부처님오신날·대체공휴일 포함)이 들어 있고, 내가 추가한 쉬는 날도 공휴일과 같이 빨간색으로 표시됩니다. 마감일이 없는 업무·일정은 적어 둔(작성) 날짜에 표시됩니다. 날짜 칸을 누르면 그 날짜 기준 ‘업무 등록’ 팝업이 열리고(그날 업무·일정 요약 + 새 업무 적기), 새 업무의 마감일도 그 날짜로 기본 입력됩니다. 팝업 안 [할 일 탭에서 보기]를 누르면 ‘할 일’ 탭이 그 날짜로 열립니다. 위의 작업자 필터로 달력과 월간 요약을 한 사람 기준으로 걸러 볼 수 있고, 지연 업무가 있으면 ⚠ 지연 N건 배지로 바로 확인할 수 있습니다. 오른쪽 <b>월간 / 주간</b> 버튼으로 보기를 바꾸면 선택한 날짜가 들어 있는 일~토 7일을 큼직하게 펼쳐 볼 수 있고(이전 주 · 다음 주 · 이번 주), 시간을 넣은 업무·일정은 칩에 <b>14:00</b>처럼 시간이 함께 보입니다. 달력 아래 <b>📌 빠른 메모</b>에는 날짜와 상관없는 메모·연락처를 적어 두면 바로 자동 저장됩니다.</p>
     <p class="hint cal-hol-note hidden" id="calHolNote"></p>
   </div>
   <div class="card qm-card" id="quickMemoCard">
@@ -756,7 +769,7 @@ body.is-demo .demo-hide{display:none !important}
   <div class="date-bar" id="todayDateBar">
     <div class="db-main"><svg class="ic"><use href="#i-cal"/></svg><span class="db-date" id="todayDateLabel">할 일</span><span class="db-tag" id="todayDateTag">오늘</span></div>
     <button type="button" class="btn btn-sm btn-navy hidden" id="btnBackToday"><svg class="ic ic-sm"><use href="#i-undo"/></svg>오늘로 돌아가기</button>
-    <button type="button" class="btn btn-sm btn-primary db-new" id="btnNewTaskToday" aria-label="새 일정 적기"><svg class="ic ic-sm"><use href="#i-plus"/></svg>새 일정</button>
+    <button type="button" class="btn btn-sm btn-primary db-new" id="btnNewTaskToday" aria-label="새 업무 적기"><svg class="ic ic-sm"><use href="#i-plus"/></svg>새 업무</button>
   </div>
   <div class="stats" id="todayStats">
     <div class="stat doing"><span class="lb"><svg class="ic ic-sm"><use href="#i-pencil"/></svg>진행 중</span><span class="num" id="stDoing">0<small>건</small></span></div>
@@ -779,11 +792,11 @@ body.is-demo .demo-hide{display:none !important}
 <!-- ===================== ③ 검색·엑셀 (표) ===================== -->
 <section class="tab" id="tab-list" role="tabpanel" aria-labelledby="tabBtnList">
   <div class="card">
-    <h2><svg class="ic"><use href="#i-search"/></svg>검색·엑셀<small>모든 날짜의 일정을 표로 보고 엑셀로 내려받기</small></h2>
+    <h2><svg class="ic"><use href="#i-search"/></svg>검색·엑셀<small>모든 날짜의 업무·일정을 표로 보고 엑셀로 내려받기</small></h2>
     <div class="filter-grid">
       <div class="fld wide">
         <label for="listQ">키워드 검색</label>
-        <div class="search-wrap"><svg class="ic"><use href="#i-search"/></svg><input class="inp" id="listQ" type="search" placeholder="일정명·메모·담당자에서 찾기" autocomplete="off"></div>
+        <div class="search-wrap"><svg class="ic"><use href="#i-search"/></svg><input class="inp" id="listQ" type="search" placeholder="업무·일정명·메모·담당자에서 찾기" autocomplete="off"></div>
       </div>
       <div class="fld">
         <label for="listStatus">상태</label>
@@ -793,6 +806,7 @@ body.is-demo .demo-hide{display:none !important}
           <option value="done">완료</option>
           <option value="hold">보류</option>
           <option value="over">지연</option>
+          <option value="event">📅 일정</option>
           <option value="in">📦 입고</option>
           <option value="leave">🌴 연차</option>
         </select>
@@ -840,12 +854,12 @@ body.is-demo .demo-hide{display:none !important}
       <button type="button" class="btn btn-sm" id="btnBulkClear">선택 해제</button>
     </div>
     <div class="tbl-meta">
-      <div class="list-head"><span>일정 표</span><span id="listCount">전체 0건</span></div>
+      <div class="list-head"><span>업무·일정 표</span><span id="listCount">전체 0건</span></div>
       <span class="tbl-hint hidden" id="tblScrollHint"><svg class="ic"><use href="#i-info"/></svg>표를 좌우로 밀어서 더 보기</span>
     </div>
     <div class="tbl-wrap" id="listTableWrap" role="region" aria-label="검색 결과 표" tabindex="0">
       <table class="xls-tbl" id="listTable">
-        <thead><tr><th class="c-sel"><input type="checkbox" id="listSelAll" aria-label="전체 선택" title="전체 선택"></th><th class="c-st">상태</th><th class="c-cat">분류</th><th>일정명</th><th class="c-owner">작업자</th><th class="c-due">마감일</th><th class="c-act">체크·수정·삭제</th></tr></thead>
+        <thead><tr><th class="c-sel"><input type="checkbox" id="listSelAll" aria-label="전체 선택" title="전체 선택"></th><th class="c-st">상태</th><th class="c-cat">분류</th><th>업무·일정명</th><th class="c-owner">작업자</th><th class="c-due">마감일</th><th class="c-act">체크·수정·삭제</th></tr></thead>
         <tbody id="listRows"></tbody>
       </table>
     </div>
@@ -961,7 +975,7 @@ body.is-demo .demo-hide{display:none !important}
         <button type="button" id="setModeStd" aria-pressed="true">1인용 · 내 일정만</button>
         <button type="button" id="setModeTeam" aria-pressed="false">팀 취합용 · 담당자별 묶음</button>
       </div>
-      <p class="hint">작업자는 ‘할 일’ 탭의 새 일정 팝업(또는 ‘현황·설정’)에서 항상 고를 수 있고, 목록에서도 작업자로 걸러 볼 수 있습니다. 이 설정은 보고서의 기본 모드(1인용 / 팀 취합용·작업자별 묶음)를 정합니다.</p>
+      <p class="hint">작업자는 ‘할 일’ 탭의 새 업무 팝업(또는 ‘현황·설정’)에서 항상 고를 수 있고, 목록에서도 작업자로 걸러 볼 수 있습니다. 이 설정은 보고서의 기본 모드(1인용 / 팀 취합용·작업자별 묶음)를 정합니다.</p>
     </div>
     <label class="check-row" for="setShowStartupAlert"><input type="checkbox" id="setShowStartupAlert" checked> 앱 열 때 오늘 마감·지연 알림 보기</label>
     <p class="hint" style="margin:4px 0 10px">앱을 열었을 때 오늘 마감(D-DAY)이나 지연된 일정이 있으면 캘린더 위에 알림 배너를 띄웁니다. 배너의 [오늘 닫기]를 누르면 그날은 다시 뜨지 않습니다. 이 설정은 JSON 백업과 구글 시트 동기화에도 함께 저장됩니다.</p>
@@ -995,7 +1009,7 @@ body.is-demo .demo-hide{display:none !important}
     <div class="btn-row" style="margin-top:10px">
       <button type="button" class="btn btn-primary btn-sm" id="btnDueShortcutAdd"><svg class="ic ic-sm"><use href="#i-plus"/></svg>단축 버튼 추가</button>
     </div>
-    <p class="hint">새 일정 팝업(캘린더 날짜 클릭 · [새 일정])의 마감일 버튼 줄에 보이는 버튼입니다. 며칠 뒤(0=오늘, 1=내일), 요일(이번 주·다음 주), 이번 달 말, 마감 없음 중에서 고를 수 있습니다.</p>
+    <p class="hint">새 업무 팝업(캘린더 날짜 클릭 · [새 업무])의 마감일 버튼 줄에 보이는 버튼입니다. 며칠 뒤(0=오늘, 1=내일), 요일(이번 주·다음 주), 이번 달 말, 마감 없음 중에서 고를 수 있습니다.</p>
   </div>
 
   <div class="card">
@@ -1070,38 +1084,39 @@ body.is-demo .demo-hide{display:none !important}
   </div>
 </div>
 
-<!-- 일정 등록·수정 팝업 (캘린더 날짜 클릭 · 새 일정) -->
+<!-- 업무·일정·입고·연차 등록·수정 팝업 (캘린더 날짜 클릭 · 새 업무) -->
 <div class="task-modal-ov hidden" id="taskModalOv" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
   <div class="task-modal" id="taskModalPanel" role="document">
     <div class="tm-head">
       <div class="tm-head-main">
-        <h3 class="tm-title" id="taskModalTitle">일정 등록</h3>
+        <h3 class="tm-title" id="taskModalTitle">업무 등록</h3>
         <div class="tm-date-row">
           <span class="tm-date" id="taskModalDate">—</span>
           <span class="tm-hol hidden" id="taskModalHol"></span>
         </div>
       </div>
-      <button type="button" class="icon-btn tm-close" id="btnTaskModalClose" aria-label="일정 등록 팝업 닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+      <button type="button" class="icon-btn tm-close" id="btnTaskModalClose" aria-label="등록 팝업 닫기"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="tm-day-sum" id="taskDaySum">
       <div class="tm-day-info">
-        <span class="tm-day-sum-tx" id="taskDaySumTx">이 날 일정 0건</span>
+        <span class="tm-day-sum-tx" id="taskDaySumTx">이 날 업무 0건</span>
         <span class="tm-day-titles" id="taskDayTitles"></span>
       </div>
       <button type="button" class="btn btn-sm" id="btnTaskGoToday"><svg class="ic ic-sm"><use href="#i-list"/></svg><span id="btnTaskGoTodayTx">할 일 탭에서 보기</span></button>
     </div>
     <div class="tm-tabs" id="tmTypeTabs" role="tablist" aria-label="빠른 등록 탭">
-      <button type="button" class="tm-tab on" role="tab" id="tmTabTask" data-tm-type="task" aria-selected="true" aria-controls="formCard">📋 일정</button>
+      <button type="button" class="tm-tab on" role="tab" id="tmTabTask" data-tm-type="task" aria-selected="true" aria-controls="formCard">💼 업무</button>
+      <button type="button" class="tm-tab" role="tab" id="tmTabEvent" data-tm-type="event" aria-selected="false" aria-controls="eventCard">📅 일정</button>
       <button type="button" class="tm-tab" role="tab" id="tmTabIn" data-tm-type="in" aria-selected="false" aria-controls="inCard">📦 입고</button>
       <button type="button" class="tm-tab" role="tab" id="tmTabLeave" data-tm-type="leave" aria-selected="false" aria-controls="leaveCard">🌴 연차</button>
     </div>
     <div class="tm-body" id="taskModalBody">
         <div class="card" id="formCard">
-          <h2><svg class="ic"><use href="#i-pencil"/></svg><span id="formTitle">일정 빠르게 적기</span><small>버튼으로 고르고 등록</small></h2>
+          <h2><svg class="ic"><use href="#i-pencil"/></svg><span id="formTitle">업무 빠르게 적기</span><small>버튼으로 고르고 등록</small></h2>
           <div class="tpl-row" id="tplRow">
             <span class="lbl">템플릿</span>
             <div class="chips-row">
-              <div class="chips" id="tplChips" role="group" aria-label="일정 템플릿"></div>
+              <div class="chips" id="tplChips" role="group" aria-label="업무 템플릿"></div>
               <button type="button" class="chip sm add-chip" id="btnTplSave"><svg class="ic"><use href="#i-plus"/></svg>템플릿 저장</button>
               <button type="button" class="chip sm ghost" id="btnTplManage"><svg class="ic"><use href="#i-edit"/></svg>관리</button>
             </div>
@@ -1110,7 +1125,7 @@ body.is-demo .demo-hide{display:none !important}
           <div class="due-default-note hidden" id="dueDefaultNote"><svg class="ic"><use href="#i-cal"/></svg><span>마감일이 <b id="dueDefaultNoteDate"></b>로 기본 입력됩니다. 아래 마감일 단축 버튼(오늘·내일 등)도 이 날짜를 기준으로 계산됩니다.</span></div>
 
           <div class="fld">
-            <label for="fTitle">일정명</label>
+            <label for="fTitle">업무명</label>
             <input class="inp" id="fTitle" type="text" maxlength="120" placeholder="예) 12월 수불일지 마감" autocomplete="off">
           </div>
 
@@ -1213,32 +1228,67 @@ body.is-demo .demo-hide{display:none !important}
           </div>
 
           <div class="form-acts">
-            <button type="button" class="btn btn-primary btn-lg" id="btnSave" style="flex:1 1 180px"><svg class="ic"><use href="#i-plus"/></svg><span id="btnSaveTx">등록하기</span></button>
+            <button type="button" class="btn btn-primary btn-lg" id="btnSave" style="flex:1 1 180px"><svg class="ic"><use href="#i-plus"/></svg><span id="btnSaveTx">업무 등록하기</span></button>
             <button type="button" class="btn btn-lg hidden" id="btnCancelEdit" style="flex:0 1 120px">취소</button>
           </div>
           <p class="draft-note"><svg class="ic"><use href="#i-save"/></svg>입력 중인 내용은 이 기기에 자동으로 임시 저장됩니다.</p>
         </div>
 
-        <!-- v1.6: 📦 입고 빠른 등록 탭 -->
-        <div class="card quick-card hidden" id="inCard">
-          <h2><svg class="ic"><use href="#i-dl"/></svg><span>📦 입고 빠르게 적기</span><small>품목·수량만 적고 3초 컷</small></h2>
-          <div class="edit-banner hidden" id="inEditBanner"><svg class="ic"><use href="#i-edit"/></svg><span id="inEditBannerTitle"></span><button type="button" class="btn btn-sm" id="btnInEditCancelTop">수정 취소</button></div>
+        <!-- v1.7: 📅 일정 빠른 등록 탭 — 가벼운 3초 컷 (제목·날짜·시간·메모·폰 알림) -->
+        <div class="card quick-card hidden" id="eventCard">
+          <h2><svg class="ic"><use href="#i-cal"/></svg><span>📅 일정 빠르게 적기</span><small>제목·날짜·시간만 적고 3초 컷</small></h2>
+          <div class="edit-banner hidden" id="eventEditBanner"><svg class="ic"><use href="#i-edit"/></svg><span id="eventEditBannerTitle"></span><button type="button" class="btn btn-sm" id="btnEventEditCancelTop">수정 취소</button></div>
+          <div class="fld">
+            <label for="eventTitle">일정명 <b class="req">필수</b></label>
+            <input class="inp" id="eventTitle" type="text" maxlength="120" placeholder="예) 동생 생일 저녁 · 치과 예약 · 친구 모임" autocomplete="off">
+          </div>
           <div class="form-2col">
             <div class="fld">
-              <label for="inDue">입고 날짜</label>
-              <input class="inp" id="inDue" type="date">
+              <label for="eventDue">날짜</label>
+              <input class="inp" id="eventDue" type="date">
             </div>
             <div class="fld">
-              <label for="inTime">시간 <small style="font-weight:700;color:var(--muted)">(선택)</small></label>
+              <label for="eventTime">시간 <small style="font-weight:700;color:var(--muted)">(선택)</small></label>
               <div class="time-row">
-                <input class="inp" id="inTime" type="time" step="60" aria-label="입고 시간">
-                <button type="button" class="btn btn-sm" id="btnInTimeNone">시간 없음</button>
+                <input class="inp" id="eventTime" type="time" step="60" aria-label="일정 시간">
+                <button type="button" class="btn btn-sm" id="btnEventTimeNone">시간 없음</button>
               </div>
             </div>
           </div>
           <div class="fld">
-            <label for="inItem">품목 / 업체명 <b class="req">필수</b></label>
-            <input class="inp" id="inItem" type="text" maxlength="60" placeholder="예) 설탕 · 대한제당" autocomplete="off">
+            <label for="eventMemo">메모 <small style="font-weight:700;color:var(--muted)">(선택)</small></label>
+            <textarea class="inp" id="eventMemo" rows="2" maxlength="1000" placeholder="예) 장소 · 연락처 · 준비물"></textarea>
+          </div>
+          <div class="ics-box">
+            <label class="check-row" for="eventIcsOn"><input type="checkbox" id="eventIcsOn"> 📅 폰 캘린더(.ics) 알림 추가</label>
+            <p class="hint ics-hint">체크하고 저장하면 일정 날짜로 <b>.ics</b> 파일이 내려받아집니다. 시간을 넣으면 그 시각 <b>30분 전</b> 알림, 시간이 없으면 종일 일정(당일 오전 9:00 알림)으로 만들어집니다.</p>
+          </div>
+          <div class="form-acts">
+            <button type="button" class="btn btn-event btn-lg" id="btnEventSave" style="flex:1 1 180px"><span id="btnEventSaveTx">📅 일정 등록하기</span></button>
+            <button type="button" class="btn btn-lg hidden" id="btnEventCancelEdit" style="flex:0 1 120px">취소</button>
+          </div>
+          <p class="draft-note"><svg class="ic"><use href="#i-save"/></svg>입력 중인 내용은 이 기기에 자동으로 임시 저장됩니다.</p>
+        </div>
+
+        <!-- v1.6: 📦 입고 빠른 등록 탭 · v1.7: 시간 칸 제거, 업체·품목 분리 -->
+        <div class="card quick-card hidden" id="inCard">
+          <h2><svg class="ic"><use href="#i-dl"/></svg><span>📦 입고 빠르게 적기</span><small>업체·품목만 적고 3초 컷</small></h2>
+          <div class="edit-banner hidden" id="inEditBanner"><svg class="ic"><use href="#i-edit"/></svg><span id="inEditBannerTitle"></span><button type="button" class="btn btn-sm" id="btnInEditCancelTop">수정 취소</button></div>
+          <div class="fld">
+            <label for="inDue">입고 날짜</label>
+            <input class="inp" id="inDue" type="date">
+          </div>
+          <div class="fld">
+            <label for="inVendor">업체 <small style="font-weight:700;color:var(--muted)">(선택)</small></label>
+            <input class="inp" id="inVendor" type="text" maxlength="60" placeholder="예) OO식품 · 서울물류" autocomplete="off">
+            <div class="chips-row hidden" id="inVendorChipsRow" style="margin-top:6px">
+              <span class="lbl" style="font-size:11px;color:var(--muted);font-weight:800">최근 업체</span>
+              <div class="chips" id="inVendorChips" role="group" aria-label="최근 업체 선택"></div>
+            </div>
+          </div>
+          <div class="fld">
+            <label for="inItem">품목 <b class="req">필수</b></label>
+            <input class="inp" id="inItem" type="text" maxlength="60" placeholder="예) 코코아파우다 · 박스" autocomplete="off">
           </div>
           <div class="fld">
             <label for="inQty">수량 / 단위 <small style="font-weight:700;color:var(--muted)">(선택)</small></label>
@@ -1250,7 +1300,7 @@ body.is-demo .demo-hide{display:none !important}
           </div>
           <div class="ics-box">
             <label class="check-row" for="inIcsOn"><input type="checkbox" id="inIcsOn"> 📅 저장과 함께 폰 캘린더(.ics)에 알림 추가</label>
-            <p class="hint ics-hint">체크하고 저장하면 입고 날짜로 <b>.ics</b> 파일이 내려받아집니다. 시간을 넣으면 그 시간 1시간 일정(10분 전 알림), 시간이 없으면 종일 일정(당일 오전 9:00 알림)으로 만들어집니다.</p>
+            <p class="hint ics-hint">체크하고 저장하면 입고 날짜로 종일 일정 <b>.ics</b> 파일이 내려받아집니다(당일 오전 9:00 알림).</p>
           </div>
           <div class="form-acts">
             <button type="button" class="btn btn-in btn-lg" id="btnInSave" style="flex:1 1 180px"><span id="btnInSaveTx">📦 입고 등록하기</span></button>
@@ -1311,7 +1361,7 @@ body.is-demo .demo-hide{display:none !important}
 <script>
 'use strict';
 /* =====================================================================
-   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.6.3 · 5탭 · 캘린더 첫 화면 · 2026-12-22 · © 2026 갈민기)
+   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.7 · 5탭 · 캘린더 첫 화면 · 2026-12-22 · © 2026 갈민기)
    - 단일 HTML 파일 · 외부 라이브러리 없음 · 인터넷 없이 동작
    - v1.1: 월간 캘린더 탭 추가 · 날짜를 누르면 오늘 업무 탭이 그 날짜로 열림
    - v1.2(5탭 검색표): ‘전체 목록’ 탭을 ‘검색·엑셀’로 이름을 바꾸고 컴팩트 표(상태·분류·업무명·
@@ -1331,6 +1381,11 @@ body.is-demo .demo-hide{display:none !important}
            · 업무 목록(items)이 같아도 workers·leavePeople 명단이 시트와 다르면 시트 내용을 적용(명단 이전이 기기에도 반영)
    - v1.6.3: 화면 표시 문구의 ‘업무’를 ‘일정’으로 통일(📋 일정 탭 · 일정 등록/수정 · 일정명 · 새 일정 · 이 날 일정 N건 등)
            · 개인적인 일정도 자연스럽게 적을 수 있도록 화면 문구만 변경 — 저장 키·시트 구조·작업자/연차 명단·동기화 로직 무변경
+   - v1.7: 등록 팝업을 4탭(💼 업무 | 📅 일정 | 📦 입고 | 🌴 연차)으로 분리 — 기존 폼은 ‘업무’ 문구로 복원(업무 등록/수정·업무명·새 업무·업무 등록하기)
+           · 📅 일정 = 가벼운 3초 컷(일정명·날짜·시간·메모·.ics는 시간 있으면 30분 전/없으면 당일 오전 9:00) · entryType event·status done·cat 일정으로 저장
+             → 달력 보라 칩·목록·검색·보고서에 📅 일정 보라 배지, 업무 지연 알림·완료율 계산에서는 제외(입고·연차와 같은 빠른 기록)
+           · 📦 입고 탭은 시간 칸을 빼고 업체(inVendor)·품목(inItem) 분리 — 제목 ‘업체 · 품목 수량’, time 빈칸(종일 .ics), vendor 없는 기존 자료는 빈칸으로 호환
+           · 달력 범례·상태 필터·엑셀 종류(업무/일정/입고/연차)·보고서 배지에 일정 추가 · 모바일 390px 4탭 한 줄 정렬
    - v1.5: 앱 이름 ‘초간단 업무일지’ → ‘스케줄 관리’ · 3D 스카이블루 캘린더 아이콘(헤더 38×38 · 파비콘 · PWA · A4 보고서 머리글)
            · 앱 열 때 오늘 마감(D-DAY)·지연 알림 배너(설정 settings.showStartupAlert, 배너 [오늘 닫기]는 그날만)
            · 업무 등록·수정 팝업에서 폰 캘린더(.ics, VALARM 포함) 선택 내려받기(저장과 함께 체크 또는 보조 버튼)
@@ -1339,7 +1394,7 @@ body.is-demo .demo-hide{display:none !important}
    ===================================================================== */
 var IS_DEMO = false; /* 개인용 빌드 — 데모(체험) 제한 없음 */
 
-var APP_VERSION = '1.6.3';
+var APP_VERSION = '1.7';
 var STORE_KEY   = IS_DEMO ? 'wl_demo_state_v1' : 'wl_state_v1';
 var DRAFT_KEY   = IS_DEMO ? 'wl_demo_draft_v1' : 'wl_draft_v1';
 var TRIAL_KEY   = '_demo_started_at_worklog';
@@ -1678,9 +1733,10 @@ function normalizeItem(it, cats) {
     pinned: !!it.pinned,
     subtasks: normalizeSubtasks(it.subtasks),
     fromRepeat: String(it.fromRepeat || ''),
-    /* v1.6: 입고·연차 빠른 등록(선택 필드 — 없던 옛 자료는 자동으로 'task') */
-    entryType: (it.entryType === 'in' || it.entryType === 'leave') ? it.entryType : 'task',
+    /* v1.6: 입고·연차 빠른 등록(선택 필드 — 없던 옛 자료는 자동으로 'task') · v1.7: 일정('event')·입고 업체(vendor) 추가 */
+    entryType: (it.entryType === 'event' || it.entryType === 'in' || it.entryType === 'leave') ? it.entryType : 'task',
     itemName: String(it.itemName == null ? '' : it.itemName).trim().slice(0, 60),
+    vendor: String(it.vendor == null ? '' : it.vendor).trim().slice(0, 60),
     qty: String(it.qty == null ? '' : it.qty).trim().slice(0, 20),
     person: String(it.person == null ? '' : it.person).trim().slice(0, 30),
     subType: (it.entryType === 'leave') ? (LEAVE_TYPES.indexOf(it.subType) >= 0 ? it.subType : '연차') : ''
@@ -1803,15 +1859,16 @@ function isModalOpen() { return !$('#modalOv').classList.contains('hidden'); }
 /* ------------------------------ 일정 등록·수정 팝업 ------------------------------ */
 function isTaskModalOpen() { return !$('#taskModalOv').classList.contains('hidden'); }
 function taskModalDate() { return parseYmd(selectedDate) ? selectedDate : todayStr(); }
-/* v1.6: 등록 팝업 빠른 탭 — 📋 일정 | 📦 입고 | 🌴 연차 */
+/* v1.6: 등록 팝업 빠른 탭 — 📦 입고 | 🌴 연차 · v1.7: 💼 업무 | 📅 일정 | 📦 입고 | 🌴 연차 (4탭) */
 var TM_TITLES = {
-  task: { add: '일정 등록', edit: '일정 수정' },
+  task: { add: '업무 등록', edit: '업무 수정' },
+  event: { add: '일정 등록', edit: '일정 수정' },
   in: { add: '입고 등록', edit: '입고 수정' },
   leave: { add: '연차 등록', edit: '연차 수정' }
 };
-function entryTypeOf(it) { return (it && (it.entryType === 'in' || it.entryType === 'leave')) ? it.entryType : 'task'; }
+function entryTypeOf(it) { return (it && (it.entryType === 'event' || it.entryType === 'in' || it.entryType === 'leave')) ? it.entryType : 'task'; }
 function isQuickEntry(it) { return entryTypeOf(it) !== 'task'; }
-function entryTypeKo(it) { var e = entryTypeOf(it); return e === 'in' ? '입고' : (e === 'leave' ? '연차' : '일정'); }
+function entryTypeKo(it) { var e = entryTypeOf(it); return e === 'event' ? '일정' : (e === 'in' ? '입고' : (e === 'leave' ? '연차' : '업무')); }
 function quickDefaultDue() { return parseYmd(selectedDate) ? selectedDate : todayStr(); }
 /* v1.6.2: 🌴 연차 탭 직원 선택 — 구글 시트로 공유되는 연차 전용 명단(S.settings.leavePeople) 전체를 버튼으로 보여 준다.
    일정 탭의 작업자 목록(S.settings.workers)과는 완전히 따로 관리된다. */
@@ -1856,8 +1913,30 @@ function syncLeaveTypeChips() {
     b.setAttribute('aria-pressed', String(b.getAttribute('data-leave-type') === form.leaveType));
   });
 }
+/* v1.7: 📦 입고 탭 최근 업체 칩 — 이전에 적은 업체(vendor)를 최근순 최대 6개 보여 주고 눌러서 채운다 */
+function recentInVendors() {
+  var seen = {}, arr = [];
+  (S && S.items ? S.items : []).filter(function (it) { return entryTypeOf(it) === 'in' && String(it.vendor || '').trim(); })
+    .sort(function (a, b) { return String(a.updated || '') < String(b.updated || '') ? 1 : -1; })
+    .forEach(function (it) { var v = String(it.vendor).trim(); if (!seen[v] && arr.length < 6) { seen[v] = 1; arr.push(v); } });
+  return arr;
+}
+function updateInVendorChipState() {
+  var cur = $('#inVendor') ? String($('#inVendor').value || '').trim() : '';
+  $$('#inVendorChips [data-in-vendor]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-in-vendor') === cur)); });
+}
+function renderInVendorChips() {
+  var box = $('#inVendorChips'); if (!box) return;
+  var row = $('#inVendorChipsRow');
+  var arr = recentInVendors();
+  if (row) row.classList.toggle('hidden', !arr.length);
+  box.innerHTML = arr.map(function (v) {
+    return '<button type="button" class="chip sm" data-in-vendor="' + esc(v) + '" aria-pressed="false" title="' + esc(v) + '">' + esc(v) + '</button>';
+  }).join('');
+  updateInVendorChipState();
+}
 function setFormType(type) {
-  type = (type === 'in' || type === 'leave') ? type : 'task';
+  type = (type === 'event' || type === 'in' || type === 'leave') ? type : 'task';
   form.type = type;
   $$('#tmTypeTabs .tm-tab').forEach(function (b) {
     var on = b.getAttribute('data-tm-type') === type;
@@ -1865,18 +1944,24 @@ function setFormType(type) {
     b.setAttribute('aria-selected', String(on));
     b.disabled = !!form.editingId && !on;
   });
-  var cards = { task: '#formCard', in: '#inCard', leave: '#leaveCard' };
+  var cards = { task: '#formCard', event: '#eventCard', in: '#inCard', leave: '#leaveCard' };
   Object.keys(cards).forEach(function (k) { var el = $(cards[k]); if (el) el.classList.toggle('hidden', k !== type); });
+  if (type === 'in') renderInVendorChips();
   updateTaskModalHead();
 }
 function applyEditUI(it) {
   if (!it) return;
   var et = entryTypeOf(it);
   if (et === 'task') {
-    $('#formTitle').textContent = '일정 수정';
+    $('#formTitle').textContent = '업무 수정';
     $('#btnSaveTx').textContent = '수정 저장';
     $('#btnCancelEdit').classList.remove('hidden');
     showEditBanner(it);
+  } else if (et === 'event') {
+    $('#eventEditBannerTitle').textContent = '수정 중: ' + it.title;
+    $('#eventEditBanner').classList.remove('hidden');
+    $('#btnEventSaveTx').textContent = '📅 수정 저장';
+    $('#btnEventCancelEdit').classList.remove('hidden');
   } else if (et === 'in') {
     $('#inEditBannerTitle').textContent = '수정 중: ' + it.title;
     $('#inEditBanner').classList.remove('hidden');
@@ -1894,11 +1979,13 @@ function draftHasContent() {
     || subtaskDraft.length || form.repeat !== 'none' || form.prio !== 'normal' || form.status !== 'doing'
     || form.cat !== (S.settings.cats[0] || '기타') || !!normTime($('#fTime') ? $('#fTime').value : '')
     || (($('#fDue').value || '') !== dateDefaultDue(selectedDate)));
-  var inOn = !!($('#inItem') && (($('#inItem').value || '').trim() || ($('#inQty').value || '').trim() || ($('#inMemo').value || '').trim()
-    || normTime($('#inTime').value) || (($('#inDue').value || '') !== taskModalDate())));
+  var inOn = !!($('#inItem') && (($('#inVendor').value || '').trim() || ($('#inItem').value || '').trim() || ($('#inQty').value || '').trim() || ($('#inMemo').value || '').trim()
+    || (($('#inDue').value || '') !== taskModalDate())));
   var lvOn = !!($('#leavePerson') && (($('#leavePerson').value || '').trim() || ($('#leaveMemo').value || '').trim()
     || (($('#leaveDue').value || '') !== taskModalDate())));
-  return taskOn || inOn || lvOn;
+  var evOn = !!($('#eventTitle') && (($('#eventTitle').value || '').trim() || ($('#eventMemo').value || '').trim()
+    || normTime($('#eventTime').value) || (($('#eventDue').value || '') !== taskModalDate())));
+  return taskOn || inOn || lvOn || evOn;
 }
 function updateTaskModalHead() {
   var ds = taskModalDate();
@@ -1915,12 +2002,12 @@ function updateTaskModalHead() {
   var tt = TM_TITLES[form.type] || TM_TITLES.task;
   if (tEl) tEl.textContent = form.editingId ? tt.edit : tt.add;
   var arr = itemsOnDate(ds);
-  var done = arr.filter(function (it) { return it.status === 'done'; }).length;
-  var doing = arr.length - done;
+  var tN = 0, evN = 0, inN = 0, lvN = 0;
+  arr.forEach(function (it) { var e = entryTypeOf(it); if (e === 'event') evN++; else if (e === 'in') inN++; else if (e === 'leave') lvN++; else tN++; });
   var sum = $('#taskDaySumTx');
-  if (sum) sum.textContent = arr.length ? ('이 날 일정 ' + arr.length + '건 · 진행 ' + doing + ' · 완료 ' + done) : '이 날 등록된 일정이 없습니다';
+  if (sum) sum.textContent = arr.length ? ('이 날 업무 ' + tN + ' · 일정 ' + evN + ' · 입고 ' + inN + ' · 연차 ' + lvN) : '이 날 등록된 업무·일정이 없습니다';
   var ttl = $('#taskDayTitles');
-  if (ttl) ttl.textContent = arr.length ? arr.slice(0, 3).map(function (it) { return it.title; }).join(' · ') + (arr.length > 3 ? ' 외 ' + (arr.length - 3) + '건' : '') : '아래에서 새 일정·입고·연차를 적어 바로 등록할 수 있습니다.';
+  if (ttl) ttl.textContent = arr.length ? arr.slice(0, 3).map(function (it) { return it.title; }).join(' · ') + (arr.length > 3 ? ' 외 ' + (arr.length - 3) + '건' : '') : '아래에서 새 업무·일정·입고·연차를 적어 바로 등록할 수 있습니다.';
 }
 function showTaskModal() {
   setFormType(form.type);
@@ -2004,7 +2091,7 @@ function updateStartupAlert() {
   if (!on) return;
   $('#startupAlertTitle').textContent = '🔔 오늘 마감 ' + c.today + '건 · 지연 ' + c.over + '건이 있어요';
   var sub = $('#startupAlertSub');
-  if (sub) sub.textContent = c.over > 0 ? '마감이 지난 일정부터 처리해 보세요. 배너의 [오늘 닫기]를 누르면 오늘은 다시 뜨지 않아요.' : '오늘 마감인 일정이 있어요. 잊지 않게 처리해 보세요. [오늘 닫기]를 누르면 오늘은 다시 뜨지 않아요.';
+  if (sub) sub.textContent = c.over > 0 ? '마감이 지난 업무부터 처리해 보세요. 배너의 [오늘 닫기]를 누르면 오늘은 다시 뜨지 않아요.' : '오늘 마감인 업무가 있어요. 잊지 않게 처리해 보세요. [오늘 닫기]를 누르면 오늘은 다시 뜨지 않아요.';
 }
 function closeStartupAlert() {
   try { localStorage.setItem(ALERT_CLOSED_KEY, todayStr()); } catch (e) {}
@@ -2167,7 +2254,7 @@ function downloadIcsFromModal() {
   var title = ($('#fTitle').value || '').trim() || (it ? it.title : '');
   var due = ($('#fDue').value || '').trim();
   if (!parseYmd(due)) { toast('마감일이 없어 폰 캘린더(.ics) 파일을 만들 수 없습니다 · 마감일을 먼저 골라 주세요', { error: true }); $('#fDue').focus(); return; }
-  if (!title) { toast('일정명을 먼저 적어 주세요', { error: true }); $('#fTitle').focus(); return; }
+  if (!title) { toast('업무명을 먼저 적어 주세요', { error: true }); $('#fTitle').focus(); return; }
   var owner = ($('#fOwner').value || '').trim();
   var memo = ($('#fMemo').value || '').trim();
   var time = normTime($('#fTime') ? $('#fTime').value : '');
@@ -2331,11 +2418,12 @@ function itemHtml(it) {
   var dd = ddayInfo(it);
   var et = entryTypeOf(it);
   var bdgDD;
-  if (et !== 'task') bdgDD = '<span class="bdg ' + (et === 'in' ? 'bdg-in' : 'bdg-leave') + '">' + (et === 'in' ? '📦 입고' : '🌴 연차') + '</span>';
+  if (et === 'event') bdgDD = '<span class="bdg bdg-event">📅 일정</span>';
+  else if (et !== 'task') bdgDD = '<span class="bdg ' + (et === 'in' ? 'bdg-in' : 'bdg-leave') + '">' + (et === 'in' ? '📦 입고' : '🌴 연차') + '</span>';
   else if (dd.kind === 'done') bdgDD = '<span class="bdg bdg-done">완료' + (it.doneAt ? ' · ' + fmtMD(it.doneAt) : '') + '</span>';
   else if (dd.kind === 'none') bdgDD = '<span class="bdg bdg-none">마감 없음</span>';
   else bdgDD = '<span class="bdg bdg-' + dd.kind + '">' + dd.label + (dd.text ? ' · ' + esc(dd.text) : '') + '</span>';
-  var meta = '<span class="bdg bdg-cat' + (et === 'in' ? ' bdg-in' : (et === 'leave' ? ' bdg-leave' : '')) + '">' + esc(it.cat) + '</span>';
+  var meta = '<span class="bdg bdg-cat' + (et === 'event' ? ' bdg-event' : (et === 'in' ? ' bdg-in' : (et === 'leave' ? ' bdg-leave' : ''))) + '">' + esc(it.cat) + '</span>';
   if (it.prio === 'urgent') meta += '<span class="bdg bdg-urgent">긴급</span>';
   else if (it.prio === 'low') meta += '<span class="bdg bdg-low">여유</span>';
   if (it.status === 'hold') meta += '<span class="bdg bdg-hold">보류</span>';
@@ -2359,7 +2447,7 @@ function itemHtml(it) {
   var cbxHtml = (et !== 'task')
     ? '<span class="cbx on" aria-hidden="true" style="pointer-events:none"><svg class="ic"><use href="#i-check"/></svg></span>'
     : '<button type="button" class="cbx' + (done ? ' on' : '') + '" data-action="toggle" data-id="' + esc(it.id) + '" aria-label="' + esc(it.title) + (done ? ' 완료 취소(재오픈)' : ' 완료로 표시') + '" aria-pressed="' + (done ? 'true' : 'false') + '">' + (done ? '<svg class="ic"><use href="#i-check"/></svg>' : '') + '</button>';
-  return '<div class="item' + (done ? ' done' : '') + (it.pinned ? ' pinned' : '') + (et === 'in' ? ' q-in' : (et === 'leave' ? ' q-leave' : '')) + '" data-id="' + esc(it.id) + '">' +
+  return '<div class="item' + (done ? ' done' : '') + (it.pinned ? ' pinned' : '') + (et === 'event' ? ' q-event' : (et === 'in' ? ' q-in' : (et === 'leave' ? ' q-leave' : ''))) + '" data-id="' + esc(it.id) + '">' +
     cbxHtml +
     '<div class="it-main"><div class="it-title">' + esc(it.title) + '</div><div class="it-meta">' + meta + '</div>' +
     (it.memo ? '<div class="it-memo">' + esc(it.memo) + '</div>' : '') + subHtml +
@@ -2461,7 +2549,7 @@ function setSelectedDate(ds) {
     }
   }
   /* v1.6: 입고·연차 빠른 탭의 날짜도 클릭한 날짜를 따라간다 */
-  ['#inDue', '#leaveDue'].forEach(function (sel) {
+  ['#eventDue', '#inDue', '#leaveDue'].forEach(function (sel) {
     var q = $(sel); if (!q || form.editingId) return;
     var qv = q.value || '';
     if (qv === '' || qv === prev) q.value = ds;
@@ -2480,6 +2568,9 @@ function calItemSort(a, b) {
 }
 function calChipHtml(it) {
   var et = entryTypeOf(it);
+  if (et === 'event') {
+    return '<span class="cal-chip is-event"><span class="cal-ct">📅 ' + (it.time ? '<b class="cal-tm">' + esc(it.time) + '</b> ' : '') + esc(it.title) + '</span></span>';
+  }
   if (et !== 'task') {
     return '<span class="cal-chip ' + (et === 'in' ? 'is-in' : 'is-leave') + '"><span class="cal-ct">' + (it.time ? '<b class="cal-tm">' + esc(it.time) + '</b> ' : '') + (et === 'in' ? '📦 ' : '🌴 ') + esc(it.title) + '</span></span>';
   }
@@ -2516,7 +2607,7 @@ function renderCalendar() {
   var gridWd = document.querySelector('.cal-wd'); if (gridWd) gridWd.classList.toggle('hidden', weekMode);
   var noteEl = $('#calHolNote');
   var title = $('#calTitle');
-  var html = '', total = 0, overN = 0, doneN = 0, doingN = 0, inN = 0, leaveN = 0;
+  var html = '', total = 0, overN = 0, doneN = 0, doingN = 0, evN = 0, inN = 0, leaveN = 0;
   if (!weekMode) {
     var y = calView.y, m = calView.m;
     if (title) title.textContent = y + '년 ' + (m + 1) + '월';
@@ -2540,6 +2631,7 @@ function renderCalendar() {
     Object.keys(map).forEach(function (ds) {
       map[ds].forEach(function (it) {
         var qet = entryTypeOf(it);
+        if (qet === 'event') { evN++; return; }
         if (qet === 'in') { inN++; return; }
         if (qet === 'leave') { leaveN++; return; }
         total++;
@@ -2568,7 +2660,7 @@ function renderCalendar() {
     for (var k = 0; k < tail; k++) html += '<div class="cal-cell is-blank" aria-hidden="true"></div>';
     box.setAttribute('aria-label', '월간 날짜');
     var sum = $('#calSum');
-    if (sum) sum.textContent = '이 달 일정 ' + total + '건 · 진행 ' + doingN + ' · 지연 ' + overN + ' · 완료 ' + doneN + (inN ? ' · 📦 입고 ' + inN : '') + (leaveN ? ' · 🌴 연차 ' + leaveN : '') + (ownerF !== 'all' ? ' · 작업자: ' + calOwnerLabel(ownerF) + ' 기준' : '');
+    if (sum) sum.textContent = '이 달 업무 ' + total + '건 · 진행 ' + doingN + ' · 지연 ' + overN + ' · 완료 ' + doneN + (evN ? ' · 📅 일정 ' + evN : '') + (inN ? ' · 📦 입고 ' + inN : '') + (leaveN ? ' · 🌴 연차 ' + leaveN : '') + (ownerF !== 'all' ? ' · 작업자: ' + calOwnerLabel(ownerF) + ' 기준' : '');
   } else {
     if (noteEl) { noteEl.classList.add('hidden'); noteEl.textContent = ''; }
     var base = parseYmd(selectedDate) ? parseYmd(selectedDate) : todayD();
@@ -2588,6 +2680,7 @@ function renderCalendar() {
       var listW = mapW[dsW] || [];
       listW.forEach(function (it) {
         var qetW = entryTypeOf(it);
+        if (qetW === 'event') { evN++; return; }
         if (qetW === 'in') { inN++; return; }
         if (qetW === 'leave') { leaveN++; return; }
         total++; var cW = calChipClass(it); if (cW === 'is-over') overN++; else if (cW === 'is-done') doneN++; else if (cW === 'is-doing') doingN++;
@@ -2603,7 +2696,7 @@ function renderCalendar() {
     }
     box.setAttribute('aria-label', '주간 날짜');
     var sumW = $('#calSum');
-    if (sumW) sumW.textContent = '이 주 일정 ' + total + '건 · 진행 ' + doingN + ' · 지연 ' + overN + ' · 완료 ' + doneN + (inN ? ' · 📦 입고 ' + inN : '') + (leaveN ? ' · 🌴 연차 ' + leaveN : '') + (ownerF !== 'all' ? ' · 작업자: ' + calOwnerLabel(ownerF) + ' 기준' : '') + ' · 일~토';
+    if (sumW) sumW.textContent = '이 주 업무 ' + total + '건 · 진행 ' + doingN + ' · 지연 ' + overN + ' · 완료 ' + doneN + (evN ? ' · 📅 일정 ' + evN : '') + (inN ? ' · 📦 입고 ' + inN : '') + (leaveN ? ' · 🌴 연차 ' + leaveN : '') + (ownerF !== 'all' ? ' · 작업자: ' + calOwnerLabel(ownerF) + ' 기준' : '') + ' · 일~토';
   }
   /* 지연 일정 바로가기 배지 (캘린더 작업자 필터 기준) */
   var overItems = S.items.filter(function (it) { return isOverdue(it) && ownerMatches(it, ownerF); });
@@ -2656,7 +2749,7 @@ function renderToday() {
     $('#todayListTitle').textContent = '지금 챙길 일';
     $('#todayDoneTitle').textContent = '오늘 완료';
     $('#todayActiveCount').textContent = active.length + '건';
-    $('#todayList').innerHTML = active.length ? active.map(itemHtml).join('') : emptyHtml('챙길 일정이 없습니다.\n위의 [+ 새 일정] 버튼이나 캘린더 날짜를 눌러 새 일정을 적어 보세요.');
+    $('#todayList').innerHTML = active.length ? active.map(itemHtml).join('') : emptyHtml('챙길 업무가 없습니다.\n위의 [+ 새 업무] 버튼이나 캘린더 날짜를 눌러 새 업무를 적어 보세요.');
     $('#todayDoneWrap').classList.toggle('hidden', !doneToday.length);
     $('#todayDoneCount').textContent = doneToday.length + '건';
     $('#todayDoneList').innerHTML = doneToday.map(itemHtml).join('');
@@ -2665,10 +2758,10 @@ function renderToday() {
     var dayItems = itemsOnDate(selectedDate);
     var dayAct = dayItems.filter(function (it) { return it.status !== 'done'; });
     var dayDone = dayItems.filter(function (it) { return it.status === 'done'; }).sort(cmpDone);
-    $('#todayListTitle').textContent = '이 날짜 일정';
+    $('#todayListTitle').textContent = '이 날짜 업무';
     $('#todayDoneTitle').textContent = '이 날짜 완료';
     $('#todayActiveCount').textContent = dayAct.length + '건';
-    $('#todayList').innerHTML = dayAct.length ? dayAct.map(itemHtml).join('') : emptyHtml('이 날짜에 챙길 일정이 없습니다.\n위의 [+ 새 일정] 버튼으로 마감일이 이 날짜로 들어가게 적어 보세요.');
+    $('#todayList').innerHTML = dayAct.length ? dayAct.map(itemHtml).join('') : emptyHtml('이 날짜에 챙길 업무가 없습니다.\n위의 [+ 새 업무] 버튼으로 마감일이 이 날짜로 들어가게 적어 보세요.');
     $('#todayDoneWrap').classList.toggle('hidden', !dayDone.length);
     $('#todayDoneCount').textContent = dayDone.length + '건';
     $('#todayDoneList').innerHTML = dayDone.map(itemHtml).join('');
@@ -2682,7 +2775,7 @@ function renderTemplates() {
   var arr = (S && S.settings && S.settings.templates) || [];
   box.innerHTML = arr.length ? arr.map(function (tp) {
     return '<button type="button" class="chip sm" data-tpl-use="' + esc(tp.id) + '" title="' + esc(tp.title + (tp.cat ? ' · ' + tp.cat : '')) + '">' + esc(tp.name) + '</button>';
-  }).join('') : '<span class="tpl-empty">자주 쓰는 일정을 저장해 두면 여기에 버튼으로 생겨 1클릭으로 입력칸을 채웁니다.</span>';
+  }).join('') : '<span class="tpl-empty">자주 쓰는 업무를 저장해 두면 여기에 버튼으로 생겨 1클릭으로 입력칸을 채웁니다.</span>';
 }
 function findTemplate(id) {
   var arr = (S.settings.templates || []);
@@ -2710,19 +2803,19 @@ function openTplSaveModal() {
   var curTitle = String($('#fTitle').value || '').trim();
   var curOwner = String($('#fOwner').value || '').trim();
   var defName = curTitle ? curTitle.slice(0, 30) : '';
-  var html = '<p class="hint" style="margin-top:0">지금 입력칸에 적힌 일정명·분류·우선순위·작업자·메모·세부 체크리스트를 저장합니다. (마감일은 저장하지 않습니다)</p>' +
+  var html = '<p class="hint" style="margin-top:0">지금 입력칸에 적힌 업무명·분류·우선순위·작업자·메모·세부 체크리스트를 저장합니다. (마감일은 저장하지 않습니다)</p>' +
     '<div class="fld"><label for="tplNameInp">템플릿 이름</label><input class="inp" id="tplNameInp" type="text" maxlength="30" placeholder="예) 월말 수불일지 마감" value="' + esc(defName) + '" autocomplete="off"></div>' +
-    '<div class="md-preview">' + esc(curTitle || '(일정명 없음)') + (form.cat ? ' · ' + esc(form.cat) : '') + ' · ' + esc(PRIO[form.prio].label) + (curOwner ? ' · ' + esc(curOwner) : '') + (subtaskDraft.length ? ' · 세부 ' + subtaskDraft.length + '개' : '') + '</div>' +
+    '<div class="md-preview">' + esc(curTitle || '(업무명 없음)') + (form.cat ? ' · ' + esc(form.cat) : '') + ' · ' + esc(PRIO[form.prio].label) + (curOwner ? ' · ' + esc(curOwner) : '') + (subtaskDraft.length ? ' · 세부 ' + subtaskDraft.length + '개' : '') + '</div>' +
     '<div class="md-err" id="tplNameErr"></div>';
   showModal({
-    title: '자주 쓰는 일정 템플릿 저장', html: html,
+    title: '자주 쓰는 업무 템플릿 저장', html: html,
     buttons: [
       { label: '취소' },
       { label: '템플릿 저장', kind: 'btn-primary', keepOpen: true, onClick: function () {
         var name = String(($('#tplNameInp') || {}).value || '').trim().slice(0, 30);
         var title = String($('#fTitle').value || '').trim().slice(0, 120);
         var err = $('#tplNameErr');
-        if (!title) { if (err) err.textContent = '일정명이 비어 있습니다. 먼저 일정명을 적어 주세요.'; $('#fTitle').focus(); return; }
+        if (!title) { if (err) err.textContent = '업무명이 비어 있습니다. 먼저 업무명을 적어 주세요.'; $('#fTitle').focus(); return; }
         if (!name) { if (err) err.textContent = '템플릿 이름을 적어 주세요.'; if ($('#tplNameInp')) $('#tplNameInp').focus(); return; }
         if ((S.settings.templates || []).length >= 30) { if (err) err.textContent = '템플릿은 30개까지 저장할 수 있습니다. [관리]에서 쓰지 않는 템플릿을 지워 주세요.'; return; }
         if ((S.settings.templates || []).some(function (x) { return x.name === name; })) { if (err) err.textContent = '같은 이름의 템플릿이 있습니다. 다른 이름을 적어 주세요.'; return; }
@@ -2747,7 +2840,7 @@ function openTplManagerModal() {
       '<button type="button" class="btn btn-sm btn-danger" data-tpl-mg="del" data-i="' + i + '">삭제</button>' +
       '</div>';
   }).join('') + '</div><div class="md-err" id="tplMngErr"></div>'
-   : '<p class="hint" style="margin-top:0">저장된 템플릿이 없습니다. 새 일정 팝업(캘린더 날짜 클릭 · [새 일정])의 입력 폼에서 [템플릿 저장]을 눌러 만들어 보세요.</p>';
+   : '<p class="hint" style="margin-top:0">저장된 템플릿이 없습니다. 새 업무 팝업(캘린더 날짜 클릭 · [새 업무])의 입력 폼에서 [템플릿 저장]을 눌러 만들어 보세요.</p>';
   showModal({ title: '템플릿 관리', html: html, buttons: [{ label: '닫기', kind: 'btn-primary' }] });
 }
 function tplManagerAction(act, i) {
@@ -2947,14 +3040,22 @@ function resetForm(keepDraft) {
   if ($('#fIcsOn')) $('#fIcsOn').checked = false;
   renderIcsWhenOptions(ICS_WHEN_DEFAULT);
   renderSubtaskEditor();
-  $('#formTitle').textContent = '일정 빠르게 적기';
-  $('#btnSaveTx').textContent = '등록하기';
+  $('#formTitle').textContent = '업무 빠르게 적기';
+  $('#btnSaveTx').textContent = '업무 등록하기';
   $('#btnCancelEdit').classList.add('hidden');
   showEditBanner(null);
-  /* v1.6: 입고·연차 빠른 탭 입력칸·수정 배너 초기화 */
+  /* v1.6: 입고·연차 빠른 탭 입력칸·수정 배너 초기화 · v1.7: 📅 일정 탭 추가, 입고 업체·품목 분리 */
   var qd = quickDefaultDue();
+  if ($('#eventDue')) $('#eventDue').value = qd;
+  if ($('#eventTitle')) $('#eventTitle').value = '';
+  if ($('#eventTime')) $('#eventTime').value = '';
+  if ($('#eventMemo')) $('#eventMemo').value = '';
+  if ($('#eventIcsOn')) $('#eventIcsOn').checked = false;
+  if ($('#eventEditBanner')) $('#eventEditBanner').classList.add('hidden');
+  if ($('#btnEventSaveTx')) $('#btnEventSaveTx').textContent = '📅 일정 등록하기';
+  if ($('#btnEventCancelEdit')) $('#btnEventCancelEdit').classList.add('hidden');
   if ($('#inDue')) $('#inDue').value = qd;
-  if ($('#inTime')) $('#inTime').value = '';
+  if ($('#inVendor')) $('#inVendor').value = '';
   if ($('#inItem')) $('#inItem').value = '';
   if ($('#inQty')) $('#inQty').value = '';
   if ($('#inMemo')) $('#inMemo').value = '';
@@ -2986,13 +3087,26 @@ function enterEdit(id) {
   var et = entryTypeOf(it);
   if (et === 'in') {
     form.type = 'in';
+    $('#inVendor').value = it.vendor || '';
     $('#inItem').value = it.itemName || '';
     $('#inQty').value = it.qty || '';
     $('#inDue').value = it.due || quickDefaultDue();
-    if ($('#inTime')) $('#inTime').value = normTime(it.time);
     $('#inMemo').value = it.memo || '';
     if ($('#inIcsOn')) $('#inIcsOn').checked = false;
     setFormType('in');
+    applyEditUI(it);
+    scheduleSaveDraft();
+    showTaskModal();
+    return;
+  }
+  if (et === 'event') {
+    form.type = 'event';
+    $('#eventTitle').value = it.title || '';
+    $('#eventDue').value = it.due || quickDefaultDue();
+    if ($('#eventTime')) $('#eventTime').value = normTime(it.time);
+    $('#eventMemo').value = it.memo || '';
+    if ($('#eventIcsOn')) $('#eventIcsOn').checked = false;
+    setFormType('event');
     applyEditUI(it);
     scheduleSaveDraft();
     showTaskModal();
@@ -3044,14 +3158,17 @@ function saveDraftNow() {
     due: $('#fDue').value, time: $('#fTime') ? $('#fTime').value : '', owner: $('#fOwner').value, memo: $('#fMemo').value,
     editingId: form.editingId || '', repeat: form.repeat,
     subtasks: subtaskDraft.map(function (s) { return { id: s.id, text: s.text, done: !!s.done }; }),
-    /* v1.6: 입고·연차 빠른 탭 임시 저장 */
-    inDue: $('#inDue') ? $('#inDue').value : '', inTime: $('#inTime') ? $('#inTime').value : '',
+    /* v1.6: 입고·연차 빠른 탭 임시 저장 · v1.7: 📅 일정 탭·입고 업체 추가(시간 칸 제거) */
+    inDue: $('#inDue') ? $('#inDue').value : '', inVendor: $('#inVendor') ? $('#inVendor').value : '',
     inItem: $('#inItem') ? $('#inItem').value : '', inQty: $('#inQty') ? $('#inQty').value : '', inMemo: $('#inMemo') ? $('#inMemo').value : '',
+    eventDue: $('#eventDue') ? $('#eventDue').value : '', eventTitle: $('#eventTitle') ? $('#eventTitle').value : '',
+    eventTime: $('#eventTime') ? $('#eventTime').value : '', eventMemo: $('#eventMemo') ? $('#eventMemo').value : '',
     leaveDue: $('#leaveDue') ? $('#leaveDue').value : '', leavePerson: $('#leavePerson') ? $('#leavePerson').value : '',
     leaveMemo: $('#leaveMemo') ? $('#leaveMemo').value : ''
   };
   var empty = !d.title && !d.memo && !d.due && !d.time && !d.owner && !d.editingId && !d.subtasks.length && d.repeat === 'none'
-    && !d.inItem && !d.inQty && !d.inMemo && !d.inTime && !d.leavePerson && !d.leaveMemo;
+    && !d.inVendor && !d.inItem && !d.inQty && !d.inMemo
+    && !d.eventTitle && !d.eventTime && !d.eventMemo && !d.leavePerson && !d.leaveMemo;
   try {
     if (empty) localStorage.removeItem(DRAFT_KEY);
     else localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
@@ -3070,7 +3187,7 @@ function restoreDraft() {
     if (!d || typeof d !== 'object') return;
     if (d.editingId && !findById(S.items, d.editingId)) d.editingId = '';
     form.editingId = d.editingId || null;
-    form.type = (d.type === 'in' || d.type === 'leave') ? d.type : 'task';
+    form.type = (d.type === 'event' || d.type === 'in' || d.type === 'leave') ? d.type : 'task';
     form.leaveType = LEAVE_TYPES.indexOf(d.leaveType) >= 0 ? d.leaveType : '연차';
     form.cat = S.settings.cats.indexOf(d.cat) >= 0 ? d.cat : (S.settings.cats[0] || '기타');
     form.prio = PRIO[d.prio] ? d.prio : 'normal';
@@ -3083,10 +3200,14 @@ function restoreDraft() {
     $('#fOwner').value = d.owner || '';
     $('#fMemo').value = d.memo || '';
     if ($('#inDue')) $('#inDue').value = parseYmd(d.inDue) ? d.inDue : quickDefaultDue();
-    if ($('#inTime')) $('#inTime').value = normTime(d.inTime);
+    if ($('#inVendor')) $('#inVendor').value = typeof d.inVendor === 'string' ? d.inVendor : '';
     if ($('#inItem')) $('#inItem').value = typeof d.inItem === 'string' ? d.inItem : '';
     if ($('#inQty')) $('#inQty').value = typeof d.inQty === 'string' ? d.inQty : '';
     if ($('#inMemo')) $('#inMemo').value = typeof d.inMemo === 'string' ? d.inMemo : '';
+    if ($('#eventDue')) $('#eventDue').value = parseYmd(d.eventDue) ? d.eventDue : quickDefaultDue();
+    if ($('#eventTitle')) $('#eventTitle').value = typeof d.eventTitle === 'string' ? d.eventTitle : '';
+    if ($('#eventTime')) $('#eventTime').value = normTime(d.eventTime);
+    if ($('#eventMemo')) $('#eventMemo').value = typeof d.eventMemo === 'string' ? d.eventMemo : '';
     if ($('#leaveDue')) $('#leaveDue').value = parseYmd(d.leaveDue) ? d.leaveDue : quickDefaultDue();
     if ($('#leavePerson')) $('#leavePerson').value = typeof d.leavePerson === 'string' ? d.leavePerson : '';
     if ($('#leaveMemo')) $('#leaveMemo').value = typeof d.leaveMemo === 'string' ? d.leaveMemo : '';
@@ -3104,7 +3225,7 @@ function restoreDraft() {
 function onSubmitForm() {
   var title = $('#fTitle').value.trim();
   if (!title) {
-    alertModal('일정명을 적어 주세요', '어떤 일정인지 알 수 있게 일정명 칸에 한 줄만 적어 주세요.\n예) 12월 수불일지 마감');
+    alertModal('업무명을 적어 주세요', '어떤 업무인지 알 수 있게 업무명 칸에 한 줄만 적어 주세요.\n예) 12월 수불일지 마감');
     $('#fTitle').focus();
     return;
   }
@@ -3147,13 +3268,13 @@ function onSubmitForm() {
     hideTaskModal({ skipSave: true });
     var icsEditMsg = '';
     if (icsOn) icsEditMsg = downloadItemIcs(it, icsWhen) ? ' · 폰 캘린더(.ics) 파일을 내려받았습니다' : ' · 마감일이 없어 .ics 알림은 만들지 못했습니다';
-    toast('일정을 수정했습니다' + icsEditMsg, { undo: true });
+    toast('업무를 수정했습니다' + icsEditMsg, { undo: true });
   } else {
     var item = {
       id: genId(), title: title.slice(0, 120), cat: form.cat, prio: form.prio, status: form.status,
       due: due, time: timeVal, owner: owner, memo: memo, created: now, updated: now,
       doneAt: form.status === 'done' ? todayStr() : '', sample: false,
-      repeat: form.repeat, pinned: false, subtasks: subs, fromRepeat: ''
+      repeat: form.repeat, pinned: false, subtasks: subs, fromRepeat: '', entryType: 'task'
     };
     S.items.push(item);
     saveState();
@@ -3162,46 +3283,55 @@ function onSubmitForm() {
     hideTaskModal({ skipSave: true });
     var icsNewMsg = '';
     if (icsOn) icsNewMsg = downloadItemIcs(item, icsWhen) ? ' · 폰 캘린더(.ics) 파일을 내려받았습니다' : ' · 마감일이 없어 .ics 알림은 만들지 못했습니다';
-    toast('일정을 등록했습니다 · ‘' + item.title.slice(0, 18) + (item.title.length > 18 ? '…' : '') + '’' + icsNewMsg);
+    toast('업무를 등록했습니다 · ‘' + item.title.slice(0, 18) + (item.title.length > 18 ? '…' : '') + '’' + icsNewMsg);
   }
 }
 
-/* ------------------------------ v1.6: 입고·연차 빠른 등록 저장 ------------------------------ */
+/* ------------------------------ v1.6: 입고·연차 빠른 등록 저장 · v1.7: 📅 일정 저장, 📦 입고 업체·품목 분리 ------------------------------ */
 function onSubmitQuick(type) {
-  var et = (type === 'leave') ? 'leave' : 'in';
-  var isLeave = (et === 'leave');
-  var dueEl = isLeave ? $('#leaveDue') : $('#inDue');
+  var et = (type === 'leave') ? 'leave' : (type === 'event' ? 'event' : 'in');
+  var isLeave = (et === 'leave'), isEvent = (et === 'event');
+  var dueEl = isEvent ? $('#eventDue') : (isLeave ? $('#leaveDue') : $('#inDue'));
   var dueVal = String(dueEl.value || '');
   var due = parseYmd(dueVal) ? dueVal : '';
-  var who = String(isLeave ? $('#leavePerson').value : $('#inItem').value).trim();
+  var who = String(isEvent ? $('#eventTitle').value : (isLeave ? $('#leavePerson').value : $('#inItem').value)).trim();
   if (!due) {
-    alertModal(isLeave ? '연차 날짜를 골라 주세요' : '입고 날짜를 골라 주세요', '달력에서 고른 날짜가 자동으로 들어 있습니다. 날짜를 확인해 주세요.');
+    alertModal(isEvent ? '일정 날짜를 골라 주세요' : (isLeave ? '연차 날짜를 골라 주세요' : '입고 날짜를 골라 주세요'), '달력에서 고른 날짜가 자동으로 들어 있습니다. 날짜를 확인해 주세요.');
     dueEl.focus();
     return;
   }
   if (!who) {
-    if (isLeave) {
+    if (isEvent) {
+      alertModal('일정명을 적어 주세요', '어떤 일정인지 알 수 있게 일정명 칸에 한 줄만 적어 주세요.\n예) 동생 생일 저녁 · 치과 예약');
+      $('#eventTitle').focus();
+    } else if (isLeave) {
       alertModal('이름을 적어 주세요', '연차·반차를 쓰는 사람 이름(또는 대상)을 한 줄 적어 주세요.\n예) 홍길동');
       $('#leavePerson').focus();
     } else {
-      alertModal('품목/업체명을 적어 주세요', '무엇이 들어왔는지 알 수 있게 품목이나 업체명을 적어 주세요.\n예) 설탕 · 대한제당');
+      alertModal('품목을 적어 주세요', '무엇이 들어왔는지 알 수 있게 품목을 적어 주세요.\n예) 코코아파우다 · 박스');
       $('#inItem').focus();
     }
     return;
   }
   if (!form.editingId && !demoGateNew()) return;
   var now = nowISO();
-  var timeVal = isLeave ? '' : normTime($('#inTime') ? $('#inTime').value : '');
-  var memo = String(isLeave ? $('#leaveMemo').value : $('#inMemo').value).trim();
+  /* v1.7: 📦 입고는 시간 칸이 없다 (time ''), 📅 일정은 시간 선택 */
+  var timeVal = isEvent ? normTime($('#eventTime') ? $('#eventTime').value : '') : '';
+  var memo = String(isEvent ? $('#eventMemo').value : (isLeave ? $('#leaveMemo').value : $('#inMemo').value)).trim();
   var subType = isLeave ? (LEAVE_TYPES.indexOf(form.leaveType) >= 0 ? form.leaveType : '연차') : '';
-  var qty = isLeave ? '' : String($('#inQty').value || '').trim().slice(0, 20);
+  var qty = (isLeave || isEvent) ? '' : String($('#inQty').value || '').trim().slice(0, 20);
+  var vendor = (isLeave || isEvent) ? '' : String($('#inVendor') ? $('#inVendor').value : '').trim().slice(0, 60);
   var person = isLeave ? who.slice(0, 30) : '';
-  var itemName = isLeave ? '' : who.slice(0, 60);
-  var title = (isLeave ? (person + ' ' + subType) : (itemName + (qty ? ' (' + qty + ')' : ''))).slice(0, 120);
-  var catName = isLeave ? '연차' : '입고';
-  var icsOn = !!((isLeave ? $('#leaveIcsOn') : $('#inIcsOn')).checked);
-  var icsWhen = timeVal ? 'm10' : ICS_WHEN_DEFAULT;
-  var kindKo = isLeave ? '연차' : '입고';
+  var itemName = (isLeave || isEvent) ? '' : who.slice(0, 60);
+  var title;
+  if (isEvent) title = who.slice(0, 120);
+  else if (isLeave) title = (person + ' ' + subType).slice(0, 120);
+  else title = ((vendor ? vendor + ' · ' : '') + itemName + (qty ? ' ' + qty : '')).slice(0, 120);
+  var catName = isEvent ? '일정' : (isLeave ? '연차' : '입고');
+  var icsOn = !!((isEvent ? $('#eventIcsOn') : (isLeave ? $('#leaveIcsOn') : $('#inIcsOn'))).checked);
+  /* 📅 일정: 시간이 있으면 해당 시각 30분 전, 없으면 종일 일정(당일 오전 9:00) 알림 */
+  var icsWhen = isEvent ? (timeVal ? 'm30' : ICS_WHEN_DEFAULT) : ICS_WHEN_DEFAULT;
+  var kindKo = isEvent ? '일정' : (isLeave ? '연차' : '입고');
   var addedLeaveWorker = false;
   if (form.editingId) {
     var target = findById(S.items, form.editingId);
@@ -3213,12 +3343,20 @@ function onSubmitQuick(type) {
     target.memo = memo;
     target.entryType = et;
     target.itemName = itemName;
+    target.vendor = vendor;
     target.qty = qty;
     target.person = person;
     target.subType = subType;
-    if (!target.cat) target.cat = catName;
+    if (isEvent) {
+      target.status = 'done';
+      target.cat = '일정';
+      target.owner = S.settings.ownerName || '갈민기';
+      target.doneAt = due;
+    } else {
+      if (!target.cat) target.cat = catName;
+      if (target.status === 'done') target.doneAt = due;
+    }
     target.updated = now;
-    if (target.status === 'done') target.doneAt = due;
     if (isLeave && ensureLeavePerson(person)) { addedLeaveWorker = true; updateOwnerUI(); }
     saveState();
     resetForm();
@@ -3230,9 +3368,9 @@ function onSubmitQuick(type) {
   } else {
     var item = {
       id: genId(), title: title, cat: catName, prio: 'normal', status: 'done', due: due, time: timeVal,
-      owner: '', memo: memo, created: now, updated: now, doneAt: due, sample: false,
+      owner: isEvent ? (S.settings.ownerName || '갈민기') : '', memo: memo, created: now, updated: now, doneAt: due, sample: false,
       repeat: 'none', pinned: false, subtasks: [], fromRepeat: '',
-      entryType: et, itemName: itemName, qty: qty, person: person, subType: subType
+      entryType: et, itemName: itemName, vendor: vendor, qty: qty, person: person, subType: subType
     };
     S.items.push(item);
     if (S.settings.cats.indexOf(catName) < 0 && S.settings.cats.length < 20) S.settings.cats.push(catName);
@@ -3243,7 +3381,7 @@ function onSubmitQuick(type) {
     hideTaskModal({ skipSave: true });
     var msgN = '';
     if (icsOn) msgN = downloadItemIcs(item, icsWhen) ? ' · 폰 캘린더(.ics) 파일을 내려받았습니다' : '';
-    toast(kindKo + '를 등록했습니다 · ‘' + item.title.slice(0, 20) + (item.title.length > 20 ? '…' : '') + '’' + (addedLeaveWorker ? ' · 직원 목록에 추가했습니다' : '') + msgN);
+    toast((isEvent ? '일정을' : (isLeave ? '연차를' : '입고를')) + ' 등록했습니다 · ‘' + item.title.slice(0, 20) + (item.title.length > 20 ? '…' : '') + '’' + (addedLeaveWorker ? ' · 직원 목록에 추가했습니다' : '') + msgN);
   }
 }
 
@@ -3269,7 +3407,7 @@ function toggleDone(id) {
     it.doneAt = '';
     it.updated = nowISO();
     saveState(); renderAll();
-    toast('‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 일정을 다시 진행중으로 열었습니다', { undo: true });
+    toast('‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 업무를 다시 진행중으로 열었습니다', { undo: true });
   } else {
     it.status = 'done';
     it.doneAt = todayStr();
@@ -3291,7 +3429,7 @@ function toggleDone(id) {
     }
     if (form.editingId === id) { /* 수정 중이면 상태 칩만 맞춘다 */ form.status = 'done'; updateFormChips(); }
     saveState(); renderAll();
-    if (nextItem) toast('완료로 표시했습니다 · 다음 회차(' + fmtMD(nextItem.due) + ') 일정을 자동으로 만들었습니다', { undo: true });
+    if (nextItem) toast('완료로 표시했습니다 · 다음 회차(' + fmtMD(nextItem.due) + ') 업무를 자동으로 만들었습니다', { undo: true });
     else toast('완료로 표시했습니다 · 완료일 ' + fmtMD(it.doneAt), { undo: true });
   }
 }
@@ -3302,7 +3440,7 @@ function togglePin(id) {
   it.pinned = !it.pinned;
   it.updated = nowISO();
   saveState(); renderAll();
-  toast(it.pinned ? '‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 일정을 맨 위에 고정했습니다' : '‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 일정의 고정을 풀었습니다', { undo: true });
+  toast(it.pinned ? '‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 업무를 맨 위에 고정했습니다' : '‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 업무의 고정을 풀었습니다', { undo: true });
 }
 function toggleSubtask(itemId, subId) {
   var it = findById(S.items, itemId); if (!it) return;
@@ -3323,7 +3461,9 @@ function deleteItem(id) {
   S.items = S.items.filter(function (x) { return x.id !== id; });
   if (form.editingId === id) resetForm();
   saveState(); renderAll();
-  toast('‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ 일정을 삭제했습니다', { undo: true });
+  var etD = entryTypeOf(it);
+  var koD = etD === 'event' ? '일정을' : (etD === 'in' ? '입고를' : (etD === 'leave' ? '연차를' : '업무를'));
+  toast('‘' + it.title.slice(0, 18) + (it.title.length > 18 ? '…' : '') + '’ ' + koD + ' 삭제했습니다', { undo: true });
 }
 
 /* ------------------------------ ③ 검색·엑셀 (표) ------------------------------ */
@@ -3342,7 +3482,7 @@ function filteredItems() {
   var arr = S.items.filter(function (it) {
     var etl = entryTypeOf(it);
     if (listFilter.status === 'over') { if (!(etl === 'task' && it.status !== 'done' && it.due && it.due < t)) return false; }
-    else if (listFilter.status === 'in' || listFilter.status === 'leave') { if (etl !== listFilter.status) return false; }
+    else if (listFilter.status === 'event' || listFilter.status === 'in' || listFilter.status === 'leave') { if (etl !== listFilter.status) return false; }
     else if (listFilter.status !== 'all' && it.status !== listFilter.status) return false;
     if (listFilter.cat !== 'all' && it.cat !== listFilter.cat) return false;
     if (pr && !(it.due && it.due >= pr.s && it.due <= pr.e)) return false;
@@ -3351,7 +3491,7 @@ function filteredItems() {
       else if ((it.owner || '').trim() !== listFilter.owner) return false;
     }
     if (q) {
-      var hay = (it.title + ' ' + it.memo + ' ' + it.owner + ' ' + it.cat + ' ' + (it.subtasks || []).map(function (s) { return s.text; }).join(' ')).toLowerCase();
+      var hay = (it.title + ' ' + (it.vendor || '') + ' ' + (it.itemName || '') + ' ' + it.memo + ' ' + it.owner + ' ' + it.cat + ' ' + (it.subtasks || []).map(function (s) { return s.text; }).join(' ')).toLowerCase();
       if (hay.indexOf(q) < 0) return false;
     }
     return true;
@@ -3423,7 +3563,8 @@ function listRowHtml(it) {
   var dd = ddayInfo(it);
   var etL = entryTypeOf(it);
   var stCls = 'xst-doing', stTxt = '진행중';
-  if (etL === 'in') { stCls = 'xst-in'; stTxt = '📦 입고'; }
+  if (etL === 'event') { stCls = 'xst-event'; stTxt = '📅 일정'; }
+  else if (etL === 'in') { stCls = 'xst-in'; stTxt = '📦 입고'; }
   else if (etL === 'leave') { stCls = 'xst-leave'; stTxt = '🌴 연차'; }
   else if (done) { stCls = 'xst-done'; stTxt = '완료'; }
   else if (it.due && it.due < t) { stCls = 'xst-over'; stTxt = '지연'; }
@@ -3458,7 +3599,7 @@ function listRowHtml(it) {
   return '<tr class="xrow' + (done ? ' done' : '') + (picked ? ' is-sel' : '') + '" data-id="' + esc(it.id) + '">' +
     '<td class="c-sel"><input type="checkbox" class="xrow-cb" data-sel-id="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 선택"' + (picked ? ' checked' : '') + '></td>' +
     '<td><span class="xst ' + stCls + '">' + stTxt + '</span></td>' +
-    '<td><span class="xcat' + (etL === 'in' ? ' xcat-in' : (etL === 'leave' ? ' xcat-leave' : '')) + '">' + esc(it.cat) + '</span></td>' +
+    '<td><span class="xcat' + (etL === 'event' ? ' xcat-event' : (etL === 'in' ? ' xcat-in' : (etL === 'leave' ? ' xcat-leave' : ''))) + '">' + esc(it.cat) + '</span></td>' +
     '<td><div class="x-title">' + esc(it.title) + flags + '</div>' + subHtml + '</td>' +
     '<td><span class="x-owner' + (owner ? '' : ' x-none') + '">' + (owner ? esc(owner) : '—') + '</span></td>' +
     '<td><div class="x-due">' + dueMain + '<span class="x-dday ' + ddCls + '">' + dueSub + '</span></div></td>' +
@@ -3700,18 +3841,25 @@ function buildReadable(r) {
   });
   return h;
 }
+function reportCatBadge(it, cls) {
+  var e = entryTypeOf(it);
+  if (e === 'event') return '<span class="' + cls + ' ' + cls + '-event">📅 일정</span>';
+  if (e === 'in') return '<span class="' + cls + ' ' + cls + '-in">📦 입고</span>';
+  if (e === 'leave') return '<span class="' + cls + ' ' + cls + '-leave">🌴 연차</span>';
+  return '<span class="' + cls + '">' + esc(it.cat) + '</span>';
+}
 function readRow(it, n, key) {
   var side = sideText(it, key);
   var bad = (key === 'issues') || ddayInfo(it).kind === 'over';
   var sb = subSummary(it);
-  return '<div class="rrow"><span class="rno">' + n + '</span><div class="rmain"><div class="rt"><span class="rcat">' + esc(it.cat) + '</span>' + (it.time ? '<span class="rtime">🕒 ' + esc(it.time) + '</span>' : '') + esc(it.title) + '</div>' +
+  return '<div class="rrow"><span class="rno">' + n + '</span><div class="rmain"><div class="rt">' + reportCatBadge(it, 'rcat') + (it.time ? '<span class="rtime">🕒 ' + esc(it.time) + '</span>' : '') + esc(it.title) + '</div>' +
     '<div class="rs' + (bad ? ' bad' : '') + '">' + esc(side) + (it.owner && !reportGrouped() ? ' · 작업자 ' + esc(it.owner) : '') + (sb ? ' · ' + esc(sb) : '') + (it.memo ? ' · ' + esc(it.memo) : '') + '</div></div></div>';
 }
 function rpRowHtml(it, n, key) {
   var side = sideText(it, key);
   var bad = (key === 'issues');
   var sb = subSummary(it);
-  return '<div class="rp-row"><span class="rp-num">' + n + '</span><div class="rp-body"><div class="rp-name"><span class="rp-cat">' + esc(it.cat) + '</span>' + (it.time ? '<span class="rp-time">🕒 ' + esc(it.time) + '</span>' : '') + esc(it.title) + '</div>' +
+  return '<div class="rp-row"><span class="rp-num">' + n + '</span><div class="rp-body"><div class="rp-name">' + reportCatBadge(it, 'rp-cat') + (it.time ? '<span class="rp-time">🕒 ' + esc(it.time) + '</span>' : '') + esc(it.title) + '</div>' +
     (it.memo ? '<div class="rp-memo">' + esc(it.memo) + '</div>' : '') +
     (sb ? '<div class="rp-memo">☑ ' + esc(sb) + '</div>' : '') + '</div><div class="rp-side' + (bad ? ' is-issue' : '') + '">' + esc(side) + '</div></div>';
 }
@@ -3950,7 +4098,7 @@ function download(name, data, mime) {
 function exportReportXlsx() {
   if (demoBlockDownload()) return;
   var r = currentReport || computeReport();
-  var head = ['구분', '분류', '업무명', '우선순위', '상태', '담당자', '마감일', '시간', '완료일', 'D-day', '메모'];
+  var head = ['구분', '분류', '업무·일정명', '우선순위', '상태', '담당자', '마감일', '시간', '완료일', 'D-day', '메모'];
   var aoa = [];
   aoa.push([{ v: '스케줄 관리 · ' + r.title, s: 2 }]);
   aoa.push([{ v: '기간: ' + r.rg.s + ' ~ ' + r.rg.e + ' · 작성자: ' + (r.writer || '-') + (r.org ? ' · ' + r.org : '') + ' · 대상: ' + (r.ownerLabel || '전체 작업자') + ' · 작성일: ' + r.gen }]);
@@ -3964,9 +4112,10 @@ function exportReportXlsx() {
   rows.forEach(function (pair) {
     var sec = pair[0], it = pair[1];
     var dd = ddayInfo(it);
+    var etXr = entryTypeOf(it);
     var dayTxt = sec === '지연·이슈' ? sideText(it, 'issues') : (it.status === 'done' ? '완료' : (dd.text || ''));
     aoa.push([
-      { v: sec, s: 3 }, { v: it.cat, s: 3 }, { v: it.title, s: 3 }, { v: PRIO[it.prio].label, s: 3 }, { v: STATUS[it.status], s: 3 },
+      { v: sec, s: 3 }, { v: etXr !== 'task' ? entryTypeKo(it) : it.cat, s: 3 }, { v: it.title, s: 3 }, { v: PRIO[it.prio].label, s: 3 }, { v: etXr !== 'task' ? entryTypeKo(it) : STATUS[it.status], s: 3 },
       { v: it.owner || '', s: 3 }, { v: it.due || '', s: 3 }, { v: it.time || '', s: 3 }, { v: it.doneAt || '', s: 3 }, { v: dayTxt, s: 3 }, { v: it.memo || '', s: 3 }
     ]);
   });
@@ -3979,9 +4128,9 @@ function exportListXlsx() {
   if (demoBlockDownload()) return;
   var arr = filteredItems();
   if (!arr.length) { toast('내려받을 일정이 없습니다'); return; }
-  var head = ['번호', '종류', '분류', '업무명', '우선순위', '상태', '담당자', '마감일', '시간', '완료일', 'D-day', '메모', '등록일'];
+  var head = ['번호', '종류', '분류', '업무·일정명', '우선순위', '상태', '담당자', '마감일', '시간', '완료일', 'D-day', '메모', '등록일'];
   var aoa = [];
-  aoa.push([{ v: '스케줄 관리 · 전체 업무 목록', s: 2 }]);
+  aoa.push([{ v: '스케줄 관리 · 전체 업무·일정 목록', s: 2 }]);
   aoa.push([{ v: '기준일: ' + todayStr() + ' · ' + arr.length + '건 (화면에서 거른 목록 그대로)' }]);
   aoa.push(head.map(function (x) { return { v: x, s: 1 }; }));
   arr.forEach(function (it, i) {
@@ -4130,7 +4279,7 @@ function renderSettings() {
         '<button type="button" class="btn btn-sm" data-worker-act="edit" data-i="' + i + '">수정</button>' +
         '<button type="button" class="btn btn-sm btn-danger" data-worker-act="del" data-i="' + i + '" aria-label="' + esc(w) + ' 작업자 삭제">삭제</button>' +
         '</div>';
-    }).join('') : '<p class="hint" style="margin-top:0">등록된 작업자가 없습니다. 새 일정 팝업의 작업자 줄이나 아래 [작업자 추가]에서 만들어 보세요.</p>';
+    }).join('') : '<p class="hint" style="margin-top:0">등록된 작업자가 없습니다. 새 업무 팝업의 작업자 줄이나 아래 [작업자 추가]에서 만들어 보세요.</p>';
   }
   var lbox = $('#leavePeopleList');
   if (lbox) {
@@ -4744,7 +4893,7 @@ function openDueManagerModal() {
       '<button type="button" class="btn btn-sm" data-ds-act="edit" data-id="' + esc(sc.id) + '">수정</button>' +
       '<button type="button" class="btn btn-sm btn-danger" data-ds-act="del" data-id="' + esc(sc.id) + '">삭제</button>' +
       '</div>';
-  }).join('') : '<p class="hint" style="margin-top:0">등록된 마감일 단축 버튼이 없습니다. [+ 단축 버튼 추가]로 만들어 보세요.</p>') + '</div><p class="hint">새 일정 팝업(캘린더 날짜 클릭 · [새 일정])의 마감일 버튼 줄에 이 순서대로 보입니다. 누르면 계산된 날짜가 마감일 칸에 들어갑니다.</p>';
+  }).join('') : '<p class="hint" style="margin-top:0">등록된 마감일 단축 버튼이 없습니다. [+ 단축 버튼 추가]로 만들어 보세요.</p>') + '</div><p class="hint">새 업무 팝업(캘린더 날짜 클릭 · [새 업무])의 마감일 버튼 줄에 이 순서대로 보입니다. 누르면 계산된 날짜가 마감일 칸에 들어갑니다.</p>';
   showModal({
     title: '마감일 단축 버튼 관리',
     html: html,
@@ -5203,14 +5352,14 @@ function showWelcome() {
   var html = '<p>처음 오셨네요! 이 앱은 <b>일정을 한 줄 적고 버튼으로 고르면</b> D-day와 주간·월간 보고서까지 자동으로 정리해 주는 스케줄 관리입니다.</p>' +
     '<ul class="welcome-list">' +
     '<li><svg class="ic"><use href="#i-check"/></svg>5개 탭: 캘린더(첫 화면) · 할 일 · 검색·엑셀 · 보고서 · 현황·설정</li>' +
-    '<li><svg class="ic"><use href="#i-check"/></svg>월간 캘린더에서 날짜를 누르면 그 날짜 기준 일정 등록 팝업(그날 일정 요약 + 새 일정 적기)이 열림 · 2025~2050년 한국 공휴일 · 내가 추가한 쉬는 날 · 지연 바로가기 · 작업자 필터</li>' +
+    '<li><svg class="ic"><use href="#i-check"/></svg>월간 캘린더에서 날짜를 누르면 그 날짜 기준 업무 등록 팝업(그날 업무·일정 요약 + 새 업무 적기)이 열림 · 2025~2050년 한국 공휴일 · 내가 추가한 쉬는 날 · 지연 바로가기 · 작업자 필터</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>‘검색·엑셀’ 탭: 모든 날짜 일정을 찾고 표로 보고 엑셀로 내려받기 · 정렬 · 여러 건 한 번에 완료·삭제</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>자주 쓰는 일정은 템플릿으로 1클릭 입력 · 내 일정 백업(.json) 저장·복원</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>마감 지남(빨강) · 0~2일 남음(노랑) 배지 자동 계산</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>주간·월간 보고서를 작업자별로 골라 카톡·메일용 복사, A4 PDF, 엑셀로 한 번에</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>앱을 열면 오늘 마감(D-DAY)·지연 일정을 알림 배너로 알려 주고, 일정 등록·수정 팝업에서 폰 캘린더(.ics) 알림도 선택으로 받기</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>선택 시간 입력(14:00 거래처 미팅) · 월간/주간 보기 전환 · 날짜와 상관없는 📌 빠른 메모(자동 저장)</li>' +
-    '<li><svg class="ic"><use href="#i-check"/></svg>날짜 클릭 등록 팝업의 <b>📋 일정 | 📦 입고 | 🌴 연차</b> 빠른 탭 — 입고·연차는 품목·수량 / 구분·이름만 적고 3초 컷, 달력에서 초록 📦 · 주황 🌴 배지로 구분</li>' +
+    '<li><svg class="ic"><use href="#i-check"/></svg>날짜 클릭 등록 팝업의 <b>💼 업무 | 📅 일정 | 📦 입고 | 🌴 연차</b> 빠른 탭 — 업무는 제목·분류·마감일 등 자세히, 📅 일정·📦 입고(업체·품목)·🌴 연차는 3초 컷, 달력에서 보라 📅 · 초록 📦 · 주황 🌴 배지로 구분</li>' +
     '<li><svg class="ic"><use href="#i-check"/></svg>입력한 내용은 이 기기에 자동 저장 (구글 시트 연동은 설정에서)</li>' +
     '</ul>' +
     '<p style="margin-top:10px">먼저 예시 데이터로 둘러볼까요?</p>';
@@ -5218,7 +5367,7 @@ function showWelcome() {
     title: '환영합니다 · 스케줄 관리',
     html: html,
     buttons: [
-      { label: '빈 일정으로 시작', onClick: function () { S.onboarded = true; saveState(); renderAll(); toast('빈 일정으로 시작합니다 · [+ 새 일정] 버튼이나 캘린더 날짜를 눌러 첫 일정을 적어 보세요'); } },
+      { label: '빈 일정으로 시작', onClick: function () { S.onboarded = true; saveState(); renderAll(); toast('빈 일정으로 시작합니다 · [+ 새 업무] 버튼이나 캘린더 날짜를 눌러 첫 업무를 적어 보세요'); } },
       { label: '예시 데이터로 시작', kind: 'btn-primary', onClick: function () { S.onboarded = true; S.items = sampleItems(); saveState(); renderAll(); renderSettings(); toast('예시 일정 10건을 넣었습니다 · 마음껏 눌러 보세요'); } }
     ]
   });
@@ -5276,7 +5425,7 @@ function bindEvents() {
   $('#taskModalOv').addEventListener('click', function (e) { if (e.target === $('#taskModalOv')) closeTaskModal(); });
   $('#btnTaskGoToday').addEventListener('click', goTodayTabFromModal);
   $('#btnIcsNow').addEventListener('click', downloadIcsFromModal);
-  /* v1.6: 📋 일정 | 📦 입고 | 🌴 연차 빠른 등록 탭 */
+  /* v1.7: 💼 업무 | 📅 일정 | 📦 입고 | 🌴 연차 빠른 등록 탭 */
   $('#tmTypeTabs').addEventListener('click', function (e) {
     var tb = e.target.closest ? e.target.closest('[data-tm-type]') : null;
     if (!tb || tb.disabled) return;
@@ -5303,13 +5452,27 @@ function bindEvents() {
   $('#btnLeavePeopleManage').addEventListener('click', openLeavePeopleManagerModal);
   $('#leavePerson').addEventListener('input', function () { updateLeaveChipState(); });
   $('#leavePerson').addEventListener('change', function () { updateLeaveChipState(); });
-  ['#inDue', '#inItem', '#inQty', '#inMemo', '#inTime', '#leaveDue', '#leavePerson', '#leaveMemo'].forEach(function (sel) {
+  ['#eventTitle', '#eventDue', '#eventTime', '#eventMemo', '#inDue', '#inVendor', '#inItem', '#inQty', '#inMemo', '#leaveDue', '#leavePerson', '#leaveMemo'].forEach(function (sel) {
     var qel = $(sel); if (!qel) return;
     qel.addEventListener('input', function () { scheduleSaveDraft(); });
     qel.addEventListener('change', function () { scheduleSaveDraft(); });
   });
+  $('#inVendor').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#inItem').focus(); }
+  });
   $('#inItem').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#inQty').focus(); }
+  });
+  $('#eventTitle').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); onSubmitQuick('event'); }
+  });
+  $('#inVendor').addEventListener('input', function () { updateInVendorChipState(); });
+  $('#inVendorChips').addEventListener('click', function (e) {
+    var vb = e.target.closest ? e.target.closest('[data-in-vendor]') : null;
+    if (!vb) return;
+    $('#inVendor').value = vb.getAttribute('data-in-vendor');
+    updateInVendorChipState();
+    scheduleSaveDraft();
   });
   $('#inQty').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); onSubmitQuick('in'); }
@@ -5317,10 +5480,11 @@ function bindEvents() {
   $('#leavePerson').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); onSubmitQuick('leave'); }
   });
-  $('#btnInTimeNone').addEventListener('click', function () { var itm = $('#inTime'); if (itm) itm.value = ''; scheduleSaveDraft(); });
+  $('#btnEventTimeNone').addEventListener('click', function () { var etm = $('#eventTime'); if (etm) etm.value = ''; scheduleSaveDraft(); });
+  $('#btnEventSave').addEventListener('click', function () { onSubmitQuick('event'); });
   $('#btnInSave').addEventListener('click', function () { onSubmitQuick('in'); });
   $('#btnLeaveSave').addEventListener('click', function () { onSubmitQuick('leave'); });
-  ['#btnInCancelEdit', '#btnInEditCancelTop', '#btnLeaveCancelEdit', '#btnLeaveEditCancelTop'].forEach(function (sel) {
+  ['#btnEventCancelEdit', '#btnEventEditCancelTop', '#btnInCancelEdit', '#btnInEditCancelTop', '#btnLeaveCancelEdit', '#btnLeaveEditCancelTop'].forEach(function (sel) {
     var cel = $(sel); if (!cel) return;
     cel.addEventListener('click', function () { hideTaskModal({ cancelEdit: true }); toast('수정을 취소했습니다 · 원래 내용은 그대로입니다'); });
   });
@@ -5645,7 +5809,8 @@ function init() {
   var td = todayD();
   selectedDate = todayStr();
   calView.y = td.getFullYear(); calView.m = td.getMonth();
-  /* v1.6: 입고·연차 빠른 탭 날짜 기본값 = 오늘 */
+  /* v1.6: 입고·연차 빠른 탭 날짜 기본값 = 오늘 · v1.7: 📅 일정 탭 날짜 기본값 = 오늘 */
+  if ($('#eventDue')) $('#eventDue').value = selectedDate;
   if ($('#inDue')) $('#inDue').value = selectedDate;
   if ($('#leaveDue')) $('#leaveDue').value = selectedDate;
   syncLeaveTypeChips();
