@@ -1361,7 +1361,7 @@ body.is-demo .demo-hide{display:none !important}
 <script>
 'use strict';
 /* =====================================================================
-   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.7.1 · 5탭 · 캘린더 첫 화면 · 2026-12-22 · © 2026 갈민기)
+   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.7.2 · 5탭 · 캘린더 첫 화면 · 2026-12-23 · © 2026 갈민기)
    - 단일 HTML 파일 · 외부 라이브러리 없음 · 인터넷 없이 동작
    - v1.1: 월간 캘린더 탭 추가 · 날짜를 누르면 오늘 업무 탭이 그 날짜로 열림
    - v1.2(5탭 검색표): ‘전체 목록’ 탭을 ‘검색·엑셀’로 이름을 바꾸고 컴팩트 표(상태·분류·업무명·
@@ -1398,7 +1398,7 @@ body.is-demo .demo-hide{display:none !important}
    ===================================================================== */
 var IS_DEMO = false; /* 개인용 빌드 — 데모(체험) 제한 없음 */
 
-var APP_VERSION = '1.7.1';
+var APP_VERSION = '1.7.2';
 var STORE_KEY   = IS_DEMO ? 'wl_demo_state_v1' : 'wl_state_v1';
 var DRAFT_KEY   = IS_DEMO ? 'wl_demo_draft_v1' : 'wl_draft_v1';
 var TRIAL_KEY   = '_demo_started_at_worklog';
@@ -4454,11 +4454,30 @@ function itemsSignature(items) {
 }
 /* v1.6.2: 일정 목록이 같아도 작업자(workers)·연차 직원(leavePeople) 명단이 다르면 시트 내용을 적용한다
    (시트에서 workers → [갈민기], leavePeople → 연차 직원 20명으로 옮긴 뒤 기기에도 그대로 반영되도록) */
+/* v1.7.2: 시트와 비교할 설정 항목 전부(분류·마감 단축어·템플릿·쉬는 날·빠른 메모·작업자·연차 직원·이름)
+   — 예전에는 workers·leavePeople 만 비교해, 분류(cats)·템플릿·빠른 메모처럼 항목(items)과 무관한 설정을
+   다른 기기에서 바꿔도 '같다'고 보고 불러오지 않던 문제를 고쳤다. */
+function syncSettingsSignature(st) {
+  st = st || {};
+  return JSON.stringify({
+    ownerName: String(st.ownerName == null ? '' : st.ownerName),
+    orgName: String(st.orgName == null ? '' : st.orgName),
+    teamMode: !!st.teamMode,
+    showStartupAlert: st.showStartupAlert !== false,
+    quickMemo: String(st.quickMemo == null ? '' : st.quickMemo),
+    quickMemoOpen: st.quickMemoOpen !== false,
+    cats: st.cats || [],
+    dueShortcuts: st.dueShortcuts || [],
+    workers: st.workers || [],
+    leavePeople: st.leavePeople || [],
+    templates: st.templates || [],
+    customHolidays: st.customHolidays || []
+  });
+}
 function remoteSameAsLocal(payload) {
   if (itemsSignature(S.items) !== itemsSignature(payload.items)) return false;
   var inc = remoteStateFrom(payload);
-  return JSON.stringify(S.settings.workers || []) === JSON.stringify(inc.settings.workers || [])
-    && JSON.stringify(S.settings.leavePeople || []) === JSON.stringify(inc.settings.leavePeople || []);
+  return syncSettingsSignature(S.settings) === syncSettingsSignature(inc.settings);
 }
 /* 시트에서 GET load → 내용이 다르면 applyRemote (되돌리기 포함) */
 function fetchRemoteAndApply(silent) {
@@ -5916,6 +5935,47 @@ function init() {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { scope: '/my-schedule/' }).catch(function () {}); });
 }
+
+
+/* ------------------------------------------------------ 모바일 뒤로가기 가드 (v1.7.2)
+   · 팝업(알림·확인 창 #modalOv · 업무/일정/입고/연차 등록·수정 팝업 #taskModalOv)이 열려 있으면
+     앱을 벗어나지 않고 가장 위 팝업부터 1단계씩 닫는다 (ESC 와 같은 동작 — 수정 중이면 수정 취소)
+   · 팝업이 없으면 첫 뒤로가기는 막고 '한 번 더 누르면 나갑니다' → 2초 안에 두 번째면 나간다
+   · 안드로이드 크롬·홈 화면 앱(PWA)은 사용자 손짓 없이 열 때 쌓은 history 칸을 첫 뒤로가기에서
+     건너뛸 수 있다(History Manipulation Intervention) → 첫 터치·클릭 때 손짓과 함께 한 번 더 쌓는다 */
+(function installBackGuard() {
+  if (!window.history || !history.pushState) return;
+  var GAP = 2000;
+  var lastAt = 0, off = false, gestureArmed = false;
+  function push() { try { history.pushState({ _exitGuard: 1 }, '', location.href); } catch (e) {} }
+  function closeTop() {
+    if (isModalOpen()) { hideModal(); return true; }
+    if (isTaskModalOpen()) { closeTaskModal(); return true; }
+    return false;
+  }
+  window.addEventListener('popstate', function () {
+    if (off) return;
+    var closed = false;
+    try { closed = closeTop(); } catch (e) {}
+    if (closed) { lastAt = 0; push(); return; }
+    var now = Date.now();
+    if (lastAt && now - lastAt < GAP) { off = true; lastAt = 0; try { history.back(); } catch (e) {} return; }
+    lastAt = now;
+    try { toast('한 번 더 누르면 나갑니다'); } catch (e) {}
+    push();
+  });
+  function arm() { try { if (!(history.state && history.state._exitGuard)) push(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);
+  else arm();
+  function armByGesture() {
+    if (off || gestureArmed) return;
+    gestureArmed = true;
+    push();
+  }
+  var GESTURE_OPT = { once: true, capture: true, passive: true };
+  try { window.addEventListener('pointerdown', armByGesture, GESTURE_OPT); } catch (e) {}
+  try { window.addEventListener('touchstart', armByGesture, GESTURE_OPT); } catch (e) {}
+})();
 
 init();
 </script>
