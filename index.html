@@ -1413,7 +1413,7 @@ body.is-demo .demo-hide{display:none !important}
 <script>
 'use strict';
 /* =====================================================================
-   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.7.3 · 5탭 · 캘린더 첫 화면 · 2026-12-24 · © 2026 갈민기)
+   스케줄 관리 · D-day & 주간보고 — 개인용 my-schedule (v1.7.4 · 5탭 · 캘린더 첫 화면 · 2026-12-26 · © 2026 갈민기)
    - 단일 HTML 파일 · 외부 라이브러리 없음 · 인터넷 없이 동작
    - v1.1: 월간 캘린더 탭 추가 · 날짜를 누르면 오늘 업무 탭이 그 날짜로 열림
    - v1.2(5탭 검색표): ‘전체 목록’ 탭을 ‘검색·엑셀’로 이름을 바꾸고 컴팩트 표(상태·분류·업무명·
@@ -1447,6 +1447,10 @@ body.is-demo .demo-hide{display:none !important}
            · 원본 item 1건만 저장하고 달력(월간·주간)·그날 요약을 그릴 때 미래 반복 날짜를 계산해 🔁 점선 칩으로 미리 표시(최대 1년, 매월 29~31일은 말일 보정)
            · 🔁 칩을 누르면 원본 수정 팝업 · 그날 요약의 🔁 회차는 체크로 그 날짜만 완료(다음 회차 자동 생성과 중복 방지) · 반복 종료일이 지나면 다음 회차 자동 생성 중단
            · 기존 자료 100% 호환(repeat·repeatUntil 없는 자료는 'none'·빈 값) · sw 캐시 v10
+   - v1.7.4 (2026-12-26): 저장 디바운스(1.5초) 중 새로고침·앱 종료로 편집이 사라지던 문제 방어
+           · 로컬 편집 시 즉시 localSavedAt·pendingPush 기록 · pagehide/visibilitychange(hidden)/beforeunload에서 keepalive로 바로 전송
+           · 앱 시작 시 시트 불러오기에서 미전송 로컬 편집이 있으면 시트 옛 자료로 덮지 않고 로컬 유지·재전송
+           · 상단 배지 ‘저장 대기’ / ‘저장 중…’ / ‘저장됨’ 구분 · sw 캐시 v11
    - v1.5: 앱 이름 ‘초간단 업무일지’ → ‘스케줄 관리’ · 3D 스카이블루 캘린더 아이콘(헤더 38×38 · 파비콘 · PWA · A4 보고서 머리글)
            · 앱 열 때 오늘 마감(D-DAY)·지연 알림 배너(설정 settings.showStartupAlert, 배너 [오늘 닫기]는 그날만)
            · 업무 등록·수정 팝업에서 폰 캘린더(.ics, VALARM 포함) 선택 내려받기(저장과 함께 체크 또는 보조 버튼)
@@ -1455,7 +1459,7 @@ body.is-demo .demo-hide{display:none !important}
    ===================================================================== */
 var IS_DEMO = false; /* 개인용 빌드 — 데모(체험) 제한 없음 */
 
-var APP_VERSION = '1.7.3';
+var APP_VERSION = '1.7.4';
 var STORE_KEY   = IS_DEMO ? 'wl_demo_state_v1' : 'wl_state_v1';
 var DRAFT_KEY   = IS_DEMO ? 'wl_demo_draft_v1' : 'wl_draft_v1';
 var TRIAL_KEY   = '_demo_started_at_worklog';
@@ -1854,7 +1858,7 @@ function loadState() {
   } catch (e) { return null; }
 }
 function writeLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
-function saveState() { writeLocal(); scheduleAutoSync(); }
+function saveState() { writeLocal(); markLocalEditPending(); scheduleAutoSync(); }
 
 var S = null;
 var form = { editingId: null, type: 'task', leaveType: '연차', cat: '', prio: 'normal', status: 'doing', repeat: 'none', repeatUntil: '', eventRepeat: 'none', eventRepeatUntil: '', inRepeat: 'none', inRepeatUntil: '' };
@@ -1868,6 +1872,38 @@ var undoStack = [];
 var toastTimer = null, toastUndoCb = null;
 var draftTimer = null;
 var autoSyncTimer = null, syncBusy = false, syncFailed = '';
+/* 🔒 v1.7.4 (2026-12-26) — 저장 디바운스(1.5초) 중 새로고침·앱 종료로 편집이 사라지던 문제 방어
+   · 로컬 편집이 생기면 즉시 '아직 시트로 못 보낸 편집'을 이 기기에 남긴다(localSavedAt·pendingPush).
+   · 앱이 닫히거나 화면이 가려질 때(pagehide · visibilitychange hidden · beforeunload) 대기 중 편집을 바로 보낸다(keepalive).
+   · 앱을 열 때 시트의 옛 자료가 이 기기의 미전송 편집을 덮지 않도록, 미전송 편집이 있으면 로컬을 지키고 다시 보낸다. */
+var SYNC_META_KEY = 'wl_sync_meta_v1';
+var syncMeta = loadSyncMeta();
+var pushInFlight = false;
+var lastBeaconAt = 0;
+function loadSyncMeta() {
+  try { var o = JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null'); return { localSavedAt: Number(o && o.localSavedAt) || 0, pendingPush: !!(o && o.pendingPush) }; }
+  catch (e) { return { localSavedAt: 0, pendingPush: false }; }
+}
+function saveSyncMeta() { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify({ localSavedAt: syncMeta.localSavedAt || 0, pendingPush: !!syncMeta.pendingPush })); } catch (e) {} }
+/* 서버 savedAt('yyyy-MM-dd HH:mm:ss' · 한국시간)을 시각(ms)으로 바꿔 로컬 편집 시각과 비교한다 */
+function stampMs(s) {
+  var t = String(s || '').trim(); if (!t) return 0;
+  var ms = Date.parse(t.indexOf('T') > 0 ? t : t.replace(' ', 'T') + '+09:00');
+  return isNaN(ms) ? 0 : ms;
+}
+function hasUnsyncedLocal(serverSavedAt) {
+  if (syncMeta.pendingPush) return true;
+  var srv = stampMs(serverSavedAt);
+  return !!(syncMeta.localSavedAt && (!srv || syncMeta.localSavedAt > srv));
+}
+function markLocalEditPending() {
+  if (IS_DEMO) return;
+  if (!sheetReady()) return;
+  syncMeta.localSavedAt = Date.now();
+  syncMeta.pendingPush = true;
+  saveSyncMeta();
+  renderSyncPill();
+}
 var remoteSheetCount = null;   /* 마지막으로 시트에서 확인한 일정 건수 (null = 아직 모름) */
 var emptySyncWarned = false;   /* 빈 목록 자동 저장 차단 안내를 이미 띄웠는지 */
 var demoStartedAt = 0, demoExpired = false;
@@ -4759,6 +4795,12 @@ function sheetErrMsg(err) {
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '시트에 연결하지 못했습니다. 주소와 인터넷을 확인하고, 배포 권한이 ‘모든 사용자’인지도 확인해 주세요.';
   return m || '알 수 없는 오류';
 }
+function syncPendingNow() {
+  if (IS_DEMO) return false;
+  if (!sheetReady()) return false;
+  if (syncMeta.pendingPush) return true;
+  return !!autoSyncTimer;
+}
 function renderSyncPill(txt) {
   var pill = $('#syncPill');
   var tx = $('#syncPillTx');
@@ -4767,7 +4809,9 @@ function renderSyncPill(txt) {
   if (txt) { pill.classList.add('busy'); tx.textContent = txt; return; }
   if (IS_DEMO) { tx.textContent = '체험용'; return; }
   if (syncFailed) { tx.textContent = '시트 연결 오류'; return; }
-  if (sheetReady() && S.settings.lastSync) { pill.classList.add('ok'); tx.textContent = '시트 연결됨'; }
+  if (pushInFlight) { pill.classList.add('busy'); tx.textContent = '저장 중…'; return; }
+  if (syncPendingNow()) { pill.classList.add('busy'); tx.textContent = '저장 대기'; return; }
+  if (sheetReady() && S.settings.lastSync) { pill.classList.add('ok'); tx.textContent = '저장됨'; }
   else if (sheetReady()) { tx.textContent = '시트 주소 있음'; }
   else tx.textContent = '이 기기에 저장';
 }
@@ -4790,7 +4834,8 @@ function scheduleAutoSync() {
   if (IS_DEMO) return;
   if (!sheetReady() || !S.settings.syncAuto) return;
   clearTimeout(autoSyncTimer);
-  autoSyncTimer = setTimeout(function () { pushSheet(true); }, 1500);
+  autoSyncTimer = setTimeout(function () { autoSyncTimer = null; pushSheet(true); }, 1500);
+  renderSyncPill();   /* v1.7.4 — 디바운스 동안 상단에 ‘저장 대기’ 표시 */
 }
 /* 시트에 저장된 일정 건수를 기억한다 (빈 목록 자동 덮어쓰기 차단 판단에 쓴다) */
 function noteRemoteCount(res) {
@@ -4871,7 +4916,7 @@ function saveSyncUrl() {
   if (!val) S.settings.lastSync = '';
   if (changed) remoteSheetCount = null;
   syncFailed = '';
-  clearTimeout(autoSyncTimer);
+  clearTimeout(autoSyncTimer); autoSyncTimer = null;
   writeLocal();
   renderSyncStatus();
   if (!val) { toast('시트 주소를 지웠습니다. 이 기기에만 저장합니다.'); return; }
@@ -4943,19 +4988,25 @@ function pushSheet(silent) {
 }
 function pushSheetNow(silent) {
   if (syncBusy) { if (!silent) toast('시트와 주고받는 중입니다. 잠시만 기다려 주세요.'); return; }
-  syncBusy = true; renderSyncStatus(); renderSyncPill('저장 중…');
+  syncBusy = true; pushInFlight = true; renderSyncStatus(); renderSyncPill();
   sheetApi('save', { data: sheetPayload() }, 'POST').then(function (res) {
-    syncBusy = false;
+    syncBusy = false; pushInFlight = false;
     if (!res || !res.ok) throw new Error((res && res.error) || '응답 오류');
     noteRemoteCount(res);
     S.settings.lastSync = res.savedAt || nowISO();
+    /* v1.7.4 — 시트에 반영됐으니 ‘저장 대기’ 해제. localSavedAt을 서버 시각으로 맞춘다 */
+    syncMeta.pendingPush = false;
+    syncMeta.localSavedAt = stampMs(res.savedAt) || 0;
+    saveSyncMeta();
     writeLocal();
     syncFailed = '';
     renderSyncStatus();
     if (!silent) toast('구글 시트에 저장했습니다 · 일정 ' + S.items.length + '건');
   }).catch(function (err) {
-    syncBusy = false;
+    syncBusy = false; pushInFlight = false;
     syncFailed = '시트에 저장하지 못했습니다: ' + sheetErrMsg(err);
+    /* 아직 시트에 못 보낸 편집 — 다음 시작 때 로컬을 지키고 다시 보낸다 */
+    if (syncMeta.localSavedAt) { syncMeta.pendingPush = true; saveSyncMeta(); }
     renderSyncStatus();
     if (!silent) toast(syncFailed, { error: true });
   });
@@ -4984,6 +5035,10 @@ function applyRemote(payload, savedAt) {
   S.settings.quickMemo = incoming.settings.quickMemo;
   S.settings.quickMemoOpen = incoming.settings.quickMemoOpen;
   S.settings.lastSync = savedAt || nowISO();
+  /* v1.7.4 — 시트 자료를 그대로 받았으니 미전송 표시를 지운다 */
+  syncMeta.pendingPush = false;
+  syncMeta.localSavedAt = stampMs(savedAt) || 0;
+  saveSyncMeta();
   syncFailed = '';
   writeLocal();
   if (S.settings.cats.indexOf(form.cat) < 0) form.cat = S.settings.cats[0] || '기타';
@@ -5034,6 +5089,13 @@ function startupSheetLoad() {
     syncFailed = '';
     /* ★ 시트가 비어(0건) 있는데 이 기기에 데이터가 있으면 절대 덮어쓰지 않는다 */
     if (!hasData) { renderSyncStatus(); return; }
+    /* ★ v1.7.4 — 이 기기에 아직 시트로 못 보낸 편집이 있으면 시트의 옛 자료로 덮지 않는다.
+       로컬을 지키고 방금 고친 내용을 다시 보낸다. */
+    if (hasUnsyncedLocal(res.savedAt)) {
+      renderSyncStatus();
+      if (S.settings.syncAuto && !syncBusy && S.items.length) pushSheetNow(true);
+      return;
+    }
     if (remoteSameAsLocal(res.data)) {
       if (res.savedAt) S.settings.lastSync = res.savedAt;
       writeLocal(); renderSyncStatus();
@@ -5049,6 +5111,45 @@ function startupSheetLoad() {
     renderSyncStatus();
   });
 }
+
+/* v1.7.4 — 화면이 가려지거나 앱을 닫을 때, 아직 1.5초 디바운스를 기다리는 편집을 바로 보낸다(keepalive).
+   · Chrome·Android는 keepalive fetch를 페이지가 닫힌 뒤에도 마저 보낸다.
+   · 본문이 64KB를 넘으면 keepalive가 거절될 수 있어 크면 일반 fetch로 보낸다. */
+function flushPendingPush() {
+  if (IS_DEMO) return;
+  if (!syncMeta.pendingPush) return;
+  if (!sheetReady() || !S.settings.syncAuto) return;
+  if (!S.items.length) return;   /* 빈 목록은 자동으로 올리지 않는다 */
+  if (Date.now() - lastBeaconAt < 1000) return;
+  lastBeaconAt = Date.now();
+  clearTimeout(autoSyncTimer); autoSyncTimer = null;
+  var url = sheetUrl(); if (!url) return;
+  var body = '';
+  try { body = JSON.stringify({ action: 'save', data: sheetPayload() }); } catch (e) { return; }
+  var small = true;
+  try { small = new Blob([body]).size < 60000; } catch (e) {}
+  try {
+    fetch(url, { method: 'POST', redirect: 'follow', keepalive: small,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.ok) return;
+        noteRemoteCount(j);
+        S.settings.lastSync = j.savedAt || nowISO();
+        syncMeta.pendingPush = false;
+        syncMeta.localSavedAt = stampMs(j.savedAt) || 0;
+        saveSyncMeta();
+        syncFailed = '';
+        writeLocal();
+        renderSyncStatus();
+      }).catch(function () { /* 나중에 앱을 열 때 다시 보낸다 */ });
+  } catch (e) {}
+}
+window.addEventListener('pagehide', flushPendingPush);
+window.addEventListener('beforeunload', flushPendingPush);
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') flushPendingPush();
+});
 
 /* ------------------------------ 분류 관리 ------------------------------ */
 function catRenameCheck(i, newName) {
